@@ -11,7 +11,7 @@ import java.util.Optional;
 public record CaptureRule(Position position) implements Rule {
     @Override
     public boolean allows(Move move) {
-        return !colorAt(move.to()).equals(colorAt(move.from()));
+        return colorAt(move.to()).isEmpty() || !colorAt(move.to()).equals(colorAt(move.from()));
     }
 
     private Optional<Color> colorAt(Square square) {

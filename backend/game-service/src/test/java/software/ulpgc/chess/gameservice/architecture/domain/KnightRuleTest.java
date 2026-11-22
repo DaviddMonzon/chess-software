@@ -22,8 +22,8 @@ public class KnightRuleTest {
     }
 
     @Test
-    void allowsJumpingOverOtherPieces() {
-        assertTrue(rule.allows(Move.of("g1", "f3")));
+    void rejectsStayingOnTheSameSquare() {
+        assertFalse(rule.allows(Move.of("d4", "d4")));
     }
 
     @Test

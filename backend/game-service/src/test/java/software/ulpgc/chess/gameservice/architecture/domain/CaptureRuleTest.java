@@ -24,6 +24,11 @@ public class CaptureRuleTest {
     }
 
     @Test
+    void allowsMovingBetweenTwoEmptySquares() {
+        assertTrue(initial.allows(Move.of("e4", "e5")));
+    }
+
+    @Test
     void allowsAWhitePieceToCaptureABlackPiece() {
         assertTrue(rookFacingKnight.allows(Move.of("a1", "a8")));
     }

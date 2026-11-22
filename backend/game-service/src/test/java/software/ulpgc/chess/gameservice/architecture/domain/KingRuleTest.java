@@ -22,6 +22,11 @@ public class KingRuleTest {
     }
 
     @Test
+    void rejectsStayingOnTheSameSquare() {
+        assertFalse(rule.allows(Move.of("e4", "e4")));
+    }
+
+    @Test
     void rejectsMovingTwoSquares() {
         assertFalse(rule.allows(Move.of("e4", "e6")));
     }
