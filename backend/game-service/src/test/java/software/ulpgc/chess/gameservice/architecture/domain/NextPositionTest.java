@@ -9,9 +9,11 @@ import software.ulpgc.chess.gameservice.architecture.model.State;
 
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static software.ulpgc.chess.gameservice.architecture.model.CastlingRight.*;
 import static software.ulpgc.chess.gameservice.architecture.model.Color.Black;
 import static software.ulpgc.chess.gameservice.architecture.model.Color.White;
 import static software.ulpgc.chess.gameservice.architecture.model.Piece.*;
@@ -52,6 +54,40 @@ public class NextPositionTest {
     }
 
     @Test
+    void movesTheRookWhenCastlingKingside() {
+        Position castled = new NextPosition(kingsAndRooks()).after(Move.of("e1", "g1"));
+        assertEquals(Optional.of(WhiteKing), castled.board().pieceAt("g1"));
+        assertEquals(Optional.of(WhiteRook), castled.board().pieceAt("f1"));
+        assertEquals(Optional.empty(), castled.board().pieceAt("h1"));
+    }
+
+    @Test
+    void movesTheRookWhenCastlingQueenside() {
+        Position castled = new NextPosition(kingsAndRooks()).after(Move.of("e1", "c1"));
+        assertEquals(Optional.of(WhiteKing), castled.board().pieceAt("c1"));
+        assertEquals(Optional.of(WhiteRook), castled.board().pieceAt("d1"));
+        assertEquals(Optional.empty(), castled.board().pieceAt("a1"));
+    }
+
+    @Test
+    void movingTheKingLosesBothCastlingRightsOfItsColor() {
+        assertEquals(Set.of(BlackKingside, BlackQueenside),
+                new NextPosition(kingsAndRooks()).after(Move.of("e1", "e2")).state().castlingRights());
+    }
+
+    @Test
+    void movingARookLosesTheCastlingRightOfItsSide() {
+        assertEquals(Set.of(WhiteQueenside, BlackKingside, BlackQueenside),
+                new NextPosition(kingsAndRooks()).after(Move.of("h1", "h5")).state().castlingRights());
+    }
+
+    @Test
+    void capturingARookOnItsStartingSquareRemovesItsCastlingRight() {
+        assertEquals(Set.of(WhiteKingside, BlackKingside),
+                new NextPosition(kingsAndRooks()).after(Move.of("a1", "a8")).state().castlingRights());
+    }
+
+    @Test
     void keepsTheCastlingRights() {
         assertEquals(State.initial().castlingRights(), afterE4.state().castlingRights());
     }
@@ -66,5 +102,11 @@ public class NextPositionTest {
     @Test
     void rejectsAMoveFromAnEmptySquare() {
         assertThrows(IllegalArgumentException.class, () -> new NextPosition(Position.initial()).after(Move.of("e4", "e5")));
+    }
+
+    private static Position kingsAndRooks() {
+        return new Position(new Board(Map.of(
+                Square.at("e1"), WhiteKing, Square.at("a1"), WhiteRook, Square.at("h1"), WhiteRook,
+                Square.at("e8"), BlackKing, Square.at("a8"), BlackRook, Square.at("h8"), BlackRook)), State.initial());
     }
 }
