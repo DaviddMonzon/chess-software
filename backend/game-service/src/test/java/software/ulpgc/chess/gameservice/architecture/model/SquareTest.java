@@ -46,4 +46,9 @@ public class SquareTest {
     void towardsStaysOnTheTargetSquare() {
         assertEquals(Square.at("e4"), Square.at("e4").towards(Square.at("e4")));
     }
+
+    @Test
+    void allReturnsTheSixtyFourSquaresOfTheBoard() {
+        assertEquals(64, Square.all().distinct().count());
+    }
 }

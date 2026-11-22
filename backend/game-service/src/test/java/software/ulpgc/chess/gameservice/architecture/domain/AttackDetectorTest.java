@@ -66,4 +66,19 @@ public class AttackDetectorTest {
         assertFalse(black.isAttacked(Square.at("a2")));
         assertFalse(white.isAttacked(Square.at("h4")));
     }
+
+    @Test
+    void givesCheckWhenTheOpponentKingIsAttacked() {
+        assertTrue(new AttackDetector(new Position(new Board(Map.of(Square.at("e1"), WhiteRook, Square.at("e8"), BlackKing)), State.initial()), White).givesCheck());
+    }
+
+    @Test
+    void doesNotGiveCheckWhenTheOpponentKingIsSafe() {
+        assertFalse(new AttackDetector(new Position(new Board(Map.of(Square.at("a1"), WhiteRook, Square.at("e8"), BlackKing)), State.initial()), White).givesCheck());
+    }
+
+    @Test
+    void doesNotGiveCheckWhenThereIsNoOpponentKing() {
+        assertFalse(white.givesCheck());
+    }
 }

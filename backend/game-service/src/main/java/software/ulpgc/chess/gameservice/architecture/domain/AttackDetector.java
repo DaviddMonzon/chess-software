@@ -15,6 +15,10 @@ public record AttackDetector(Position position, Color attacker) {
         return attackerSquares().anyMatch(from -> rule.allows(new Move(from, square)));
     }
 
+    public boolean givesCheck() {
+        return position.board().find(Piece.kingOf(attacker.opposite())).map(this::isAttacked).orElse(false);
+    }
+
     private Stream<Square> attackerSquares() {
         return position.board().pieces().entrySet().stream()
                 .filter(entry -> entry.getValue().color() == attacker)
