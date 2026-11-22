@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import static java.util.Collections.nCopies;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -69,6 +70,29 @@ public class BoardTest {
     @Test
     void pathIgnoresThePiecesOnBothEnds() {
         assertTrue(board.isPathClear(Square.at("a1"), Square.at("a2")));
+    }
+
+    @Test
+    void withoutRemovesThePieceOnASquare() {
+        assertTrue(board.without(Square.at("e2")).pieceAt("e2").isEmpty());
+        assertEquals(31, board.without(Square.at("e2")).pieces().size());
+    }
+
+    @Test
+    void withPutsAPieceOnAnEmptySquare() {
+        assertEquals(Optional.of(WhiteQueen), board.with(Square.at("e4"), WhiteQueen).pieceAt("e4"));
+    }
+
+    @Test
+    void withReplacesThePieceOnAnOccupiedSquare() {
+        assertEquals(Optional.of(WhiteQueen), board.with(Square.at("e7"), WhiteQueen).pieceAt("e7"));
+        assertEquals(32, board.with(Square.at("e7"), WhiteQueen).pieces().size());
+    }
+
+    @Test
+    void withAndWithoutDoNotChangeTheOriginalBoard() {
+        board.with(Square.at("e4"), WhiteQueen).without(Square.at("e1"));
+        assertEquals(Board.initial(), board);
     }
 
     private List<Piece> piecesOn(Rank rank) {

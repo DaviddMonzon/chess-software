@@ -43,4 +43,15 @@ public record Board(Map<Square, Piece> pieces) {
         return Stream.iterate(from.towards(to), square -> !square.equals(to), square -> square.towards(to))
                 .allMatch(square -> pieceAt(square).isEmpty());
     }
+
+    public Board without(Square square) {
+        return new Board(pieces.entrySet().stream()
+                .filter(entry -> !entry.getKey().equals(square))
+                .collect(toMap(Map.Entry::getKey, Map.Entry::getValue)));
+    }
+
+    public Board with(Square square, Piece piece) {
+        return new Board(Stream.concat(without(square).pieces.entrySet().stream(), Stream.of(Map.entry(square, piece)))
+                .collect(toMap(Map.Entry::getKey, Map.Entry::getValue)));
+    }
 }
