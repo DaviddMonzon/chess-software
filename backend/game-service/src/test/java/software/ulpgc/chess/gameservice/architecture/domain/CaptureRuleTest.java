@@ -20,30 +20,26 @@ public class CaptureRuleTest {
 
     @Test
     void allowsMovingToAnEmptySquare() {
-        assertTrue(initial.allows(move("e2", "e4")));
+        assertTrue(initial.allows(Move.of("e2", "e4")));
     }
 
     @Test
     void allowsAWhitePieceToCaptureABlackPiece() {
-        assertTrue(rookFacingKnight.allows(move("a1", "a8")));
+        assertTrue(rookFacingKnight.allows(Move.of("a1", "a8")));
     }
 
     @Test
     void allowsABlackPieceToCaptureAWhitePiece() {
-        assertTrue(rookFacingKnight.allows(move("a8", "a1")));
+        assertTrue(rookFacingKnight.allows(Move.of("a8", "a1")));
     }
 
     @Test
     void rejectsAWhitePieceCapturingAWhitePiece() {
-        assertFalse(initial.allows(move("a1", "a2")));
+        assertFalse(initial.allows(Move.of("a1", "a2")));
     }
 
     @Test
     void rejectsABlackPieceCapturingABlackPiece() {
-        assertFalse(initial.allows(move("a8", "a7")));
-    }
-
-    private static Move move(String from, String to) {
-        return new Move(Square.at(from), Square.at(to));
+        assertFalse(initial.allows(Move.of("a8", "a7")));
     }
 }
