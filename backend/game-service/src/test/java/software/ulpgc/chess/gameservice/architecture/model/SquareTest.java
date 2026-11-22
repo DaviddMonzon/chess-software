@@ -2,8 +2,6 @@ package software.ulpgc.chess.gameservice.architecture.model;
 
 import org.junit.jupiter.api.Test;
 
-import java.util.NoSuchElementException;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -21,6 +19,16 @@ public class SquareTest {
 
     @Test
     void atRejectsSquareOutsideBoard() {
-        assertThrows(NoSuchElementException.class, () -> Square.at("i9"));
+        assertThrows(IllegalArgumentException.class, () -> Square.at("i9"));
+    }
+
+    @Test
+    void atRejectsSquareWithExtraCharacters() {
+        assertEquals("Invalid square: e10", assertThrows(IllegalArgumentException.class, () -> Square.at("e10")).getMessage());
+    }
+
+    @Test
+    void atRejectsIncompleteSquare() {
+        assertEquals("Invalid square: e", assertThrows(IllegalArgumentException.class, () -> Square.at("e")).getMessage());
     }
 }

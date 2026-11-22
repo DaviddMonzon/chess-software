@@ -17,6 +17,6 @@ public enum Rank {
     }
 
     public static Rank of(int value) {
-        return Arrays.stream(values()).filter(rank -> rank.value == value).findFirst().orElseThrow();
+        return Arrays.stream(values()).filter(rank -> rank.value == value).findFirst().orElseThrow(() -> new IllegalArgumentException("Invalid rank: " + value));
     }
 }

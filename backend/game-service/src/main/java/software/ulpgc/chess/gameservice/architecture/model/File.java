@@ -17,6 +17,6 @@ public enum File {
     }
 
     public static File of(char symbol) {
-        return Arrays.stream(values()).filter(file -> file.symbol == symbol).findFirst().orElseThrow();
+        return Arrays.stream(values()).filter(file -> file.symbol == symbol).findFirst().orElseThrow(() -> new IllegalArgumentException("Invalid file: " + symbol));
     }
 }
