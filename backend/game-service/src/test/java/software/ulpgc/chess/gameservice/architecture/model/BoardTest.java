@@ -4,12 +4,14 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
+import static java.util.Collections.nCopies;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static software.ulpgc.chess.gameservice.architecture.model.Piece.*;
+import static software.ulpgc.chess.gameservice.architecture.model.Rank.*;
 
 public class BoardTest {
     private final Board board = Board.initial();
@@ -20,21 +22,19 @@ public class BoardTest {
     }
 
     @Test
-    void initialPlacesKingsOnTheEFile() {
-        assertEquals(Optional.of(WhiteKing), board.pieceAt(Square.at("e1")));
-        assertEquals(Optional.of(BlackKing), board.pieceAt(Square.at("e8")));
+    void initialPlacesWhitePiecesOnTheFirstRank() {
+        assertEquals(List.of(WhiteRook, WhiteKnight, WhiteBishop, WhiteQueen, WhiteKing, WhiteBishop, WhiteKnight, WhiteRook), piecesOn(R1));
     }
 
     @Test
-    void initialPlacesQueensOnTheDFile() {
-        assertEquals(Optional.of(WhiteQueen), board.pieceAt(Square.at("d1")));
-        assertEquals(Optional.of(BlackQueen), board.pieceAt(Square.at("d8")));
+    void initialPlacesBlackPiecesOnTheEighthRank() {
+        assertEquals(List.of(BlackRook, BlackKnight, BlackBishop, BlackQueen, BlackKing, BlackBishop, BlackKnight, BlackRook), piecesOn(R8));
     }
 
     @Test
     void initialFillsSecondAndSeventhRanksWithPawns() {
-        assertTrue(Arrays.stream(File.values()).allMatch(file -> board.pieceAt(new Square(file, Rank.R2)).equals(Optional.of(WhitePawn))));
-        assertTrue(Arrays.stream(File.values()).allMatch(file -> board.pieceAt(new Square(file, Rank.R7)).equals(Optional.of(BlackPawn))));
+        assertEquals(nCopies(8, WhitePawn), piecesOn(R2));
+        assertEquals(nCopies(8, BlackPawn), piecesOn(R7));
     }
 
     @Test
@@ -53,5 +53,9 @@ public class BoardTest {
         Board emptyBoard = new Board(pieces);
         pieces.put(Square.at("e4"), WhitePawn);
         assertTrue(emptyBoard.pieceAt(Square.at("e4")).isEmpty());
+    }
+
+    private List<Piece> piecesOn(Rank rank) {
+        return Arrays.stream(File.values()).flatMap(file -> board.pieceAt(new Square(file, rank)).stream()).toList();
     }
 }
