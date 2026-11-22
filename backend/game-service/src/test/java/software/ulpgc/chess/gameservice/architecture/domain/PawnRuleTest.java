@@ -8,6 +8,8 @@ import software.ulpgc.chess.gameservice.architecture.model.Square;
 import software.ulpgc.chess.gameservice.architecture.model.State;
 
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -95,5 +97,27 @@ public class PawnRuleTest {
     void rejectsCapturingBackwards() {
         assertFalse(new PawnRule(midgame, White).allows(Move.of("e4", "d3")));
         assertFalse(new PawnRule(midgame, Black).allows(Move.of("d5", "c6")));
+    }
+
+    @Test
+    void allowsCapturingEnPassantOnTheTargetSquare() {
+        assertTrue(new PawnRule(enPassant(Square.at("d6")), White).allows(Move.of("e5", "d6")));
+    }
+
+    @Test
+    void rejectsMovingDiagonallyToAnEmptySquareThatIsNotTheTarget() {
+        assertFalse(new PawnRule(enPassant(Square.at("d6")), White).allows(Move.of("e5", "f6")));
+    }
+
+    @Test
+    void allowsABlackPawnToCaptureEnPassant() {
+        Position position = new Position(new Board(Map.of(Square.at("d4"), BlackPawn, Square.at("e4"), WhitePawn)),
+                new State(Black, Set.of(), Optional.of(Square.at("e3"))));
+        assertTrue(new PawnRule(position, Black).allows(Move.of("d4", "e3")));
+    }
+
+    private static Position enPassant(Square target) {
+        return new Position(new Board(Map.of(Square.at("e5"), WhitePawn, Square.at("d5"), BlackPawn)),
+                new State(White, Set.of(), Optional.of(target)));
     }
 }

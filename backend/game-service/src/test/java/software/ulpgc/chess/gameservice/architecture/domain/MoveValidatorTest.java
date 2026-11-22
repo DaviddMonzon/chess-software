@@ -9,9 +9,12 @@ import software.ulpgc.chess.gameservice.architecture.model.State;
 
 import java.util.Arrays;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static software.ulpgc.chess.gameservice.architecture.model.Color.White;
 import static software.ulpgc.chess.gameservice.architecture.model.Piece.*;
 
 public class MoveValidatorTest {
@@ -59,6 +62,25 @@ public class MoveValidatorTest {
         Position position = new Position(new Board(Map.of(
                 Square.at("e1"), WhiteKing, Square.at("h1"), WhiteRook, Square.at("g8"), BlackRook, Square.at("a8"), BlackKing)), State.initial());
         assertFalse(new MoveValidator(position).isLegal(Move.of("e1", "g1")));
+    }
+
+    @Test
+    void allowsCapturingEnPassantRightAfterTheDoubleAdvance() {
+        assertTrue(new MoveValidator(play("e2e4", "a7a6", "e4e5", "d7d5")).isLegal(Move.of("e5", "d6")));
+    }
+
+    @Test
+    void rejectsCapturingEnPassantOneMoveTooLate() {
+        assertFalse(new MoveValidator(play("e2e4", "a7a6", "e4e5", "d7d5", "h2h3", "h7h6")).isLegal(Move.of("e5", "d6")));
+    }
+
+    @Test
+    void rejectsCapturingEnPassantWhenItExposesTheKingAlongTheRank() {
+        Position position = new Position(new Board(Map.of(
+                Square.at("a5"), WhiteKing, Square.at("b5"), WhitePawn, Square.at("c5"), BlackPawn,
+                Square.at("h5"), BlackRook, Square.at("h8"), BlackKing)),
+                new State(White, Set.of(), Optional.of(Square.at("c6"))));
+        assertFalse(new MoveValidator(position).isLegal(Move.of("b5", "c6")));
     }
 
     private static Position play(String... moves) {

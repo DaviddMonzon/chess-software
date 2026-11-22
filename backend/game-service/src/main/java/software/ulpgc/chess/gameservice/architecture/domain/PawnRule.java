@@ -6,6 +6,8 @@ import software.ulpgc.chess.gameservice.architecture.model.Position;
 import software.ulpgc.chess.gameservice.architecture.model.Rank;
 import software.ulpgc.chess.gameservice.architecture.model.Square;
 
+import java.util.Optional;
+
 public record PawnRule(Position position, Color color) implements Rule {
     @Override
     public boolean allows(Move move) {
@@ -22,11 +24,16 @@ public record PawnRule(Position position, Color color) implements Rule {
     }
 
     private boolean isCapture(Move move) {
-        return Math.abs(move.fileOffset()) == 1 && move.rankOffset() == direction() && !isEmpty(move.to());
+        return Math.abs(move.fileOffset()) == 1 && move.rankOffset() == direction()
+                && (!isEmpty(move.to()) || isEnPassantTarget(move.to()));
     }
 
     private boolean isEmpty(Square square) {
         return position.board().pieceAt(square).isEmpty();
+    }
+
+    private boolean isEnPassantTarget(Square square) {
+        return position.state().enPassantTarget().equals(Optional.of(square));
     }
 
     private int direction() {

@@ -88,6 +88,28 @@ public class NextPositionTest {
     }
 
     @Test
+    void aPawnDoubleAdvanceSetsTheEnPassantTarget() {
+        assertEquals(Optional.of(Square.at("e3")), afterE4.state().enPassantTarget());
+    }
+
+    @Test
+    void anyOtherMoveClearsTheEnPassantTarget() {
+        assertEquals(Optional.empty(), new NextPosition(afterE4).after(Move.of("e7", "e6")).state().enPassantTarget());
+    }
+
+    @Test
+    void aKnightMovingTwoRanksDoesNotSetTheEnPassantTarget() {
+        assertEquals(Optional.empty(), new NextPosition(Position.initial()).after(Move.of("g1", "f3")).state().enPassantTarget());
+    }
+
+    @Test
+    void capturingEnPassantRemovesTheCapturedPawn() {
+        Position beforeCapture = new Position(new Board(Map.of(Square.at("e5"), WhitePawn, Square.at("d5"), BlackPawn)),
+                new State(White, Set.of(), Optional.of(Square.at("d6"))));
+        assertEquals(new Board(Map.of(Square.at("d6"), WhitePawn)), new NextPosition(beforeCapture).after(Move.of("e5", "d6")).board());
+    }
+
+    @Test
     void keepsTheCastlingRights() {
         assertEquals(State.initial().castlingRights(), afterE4.state().castlingRights());
     }
