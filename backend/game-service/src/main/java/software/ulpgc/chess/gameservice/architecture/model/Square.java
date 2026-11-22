@@ -5,4 +5,9 @@ public record Square(File file, Rank rank) {
         if (!square.matches("[a-h][1-8]")) throw new IllegalArgumentException("Invalid square: " + square);
         return new Square(File.of(square.charAt(0)), Rank.of(square.charAt(1) - '0'));
     }
+
+    public Square towards(Square target) {
+        return new Square(File.values()[file.ordinal() + Integer.signum(target.file.ordinal() - file.ordinal())],
+                Rank.values()[rank.ordinal() + Integer.signum(target.rank.ordinal() - rank.ordinal())]);
+    }
 }

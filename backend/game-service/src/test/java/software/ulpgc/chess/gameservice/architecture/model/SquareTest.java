@@ -31,4 +31,19 @@ public class SquareTest {
     void atRejectsIncompleteSquare() {
         assertEquals("Invalid square: e", assertThrows(IllegalArgumentException.class, () -> Square.at("e")).getMessage());
     }
+
+    @Test
+    void towardsStepsOneSquareAlongAFile() {
+        assertEquals(Square.at("e5"), Square.at("e4").towards(Square.at("e8")));
+    }
+
+    @Test
+    void towardsStepsOneSquareDiagonally() {
+        assertEquals(Square.at("c3"), Square.at("d4").towards(Square.at("a1")));
+    }
+
+    @Test
+    void towardsStaysOnTheTargetSquare() {
+        assertEquals(Square.at("e4"), Square.at("e4").towards(Square.at("e4")));
+    }
 }

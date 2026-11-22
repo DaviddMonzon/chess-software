@@ -9,6 +9,7 @@ import java.util.Map;
 
 import static java.util.Collections.nCopies;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static software.ulpgc.chess.gameservice.architecture.model.Piece.*;
 import static software.ulpgc.chess.gameservice.architecture.model.Rank.*;
@@ -53,6 +54,21 @@ public class BoardTest {
         Board emptyBoard = new Board(pieces);
         pieces.put(Square.at("e4"), WhitePawn);
         assertTrue(emptyBoard.pieceAt(Square.at("e4")).isEmpty());
+    }
+
+    @Test
+    void pathIsClearWhenNoPieceStandsBetweenTwoSquares() {
+        assertTrue(board.isPathClear(Square.at("a2"), Square.at("a7")));
+    }
+
+    @Test
+    void pathIsNotClearWhenAPieceStandsBetweenTwoSquares() {
+        assertFalse(board.isPathClear(Square.at("a1"), Square.at("a3")));
+    }
+
+    @Test
+    void pathIgnoresThePiecesOnBothEnds() {
+        assertTrue(board.isPathClear(Square.at("a1"), Square.at("a2")));
     }
 
     private List<Piece> piecesOn(Rank rank) {
