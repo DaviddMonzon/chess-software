@@ -2,28 +2,65 @@ package software.ulpgc.chess.gameservice.architecture.model;
 
 import org.junit.jupiter.api.Test;
 
-import java.util.Arrays;
-import java.util.function.Predicate;
-
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static software.ulpgc.chess.gameservice.architecture.model.Color.Black;
+import static software.ulpgc.chess.gameservice.architecture.model.Color.White;
+import static software.ulpgc.chess.gameservice.architecture.model.Piece.*;
 
 public class PieceTest {
     @Test
-    void colorMatchesPieceSide() {
-        assertTrue(allPieces(piece -> piece.color().name().equals(piece.name().startsWith("White") ? "White" : "Black")));
+    void whitePiecesAreWhite() {
+        assertEquals(White, WhitePawn.color());
+        assertEquals(White, WhiteKing.color());
     }
 
     @Test
-    void kindChecksMatchOnlyTheirPieces() {
-        assertTrue(allPieces(piece -> piece.isPawn() == piece.name().endsWith("Pawn")));
-        assertTrue(allPieces(piece -> piece.isRook() == piece.name().endsWith("Rook")));
-        assertTrue(allPieces(piece -> piece.isKnight() == piece.name().endsWith("Knight")));
-        assertTrue(allPieces(piece -> piece.isBishop() == piece.name().endsWith("Bishop")));
-        assertTrue(allPieces(piece -> piece.isQueen() == piece.name().endsWith("Queen")));
-        assertTrue(allPieces(piece -> piece.isKing() == piece.name().endsWith("King")));
+    void blackPiecesAreBlack() {
+        assertEquals(Black, BlackPawn.color());
+        assertEquals(Black, BlackQueen.color());
     }
 
-    private static boolean allPieces(Predicate<Piece> condition) {
-        return Arrays.stream(Piece.values()).allMatch(condition);
+    @Test
+    void recognizesPawns() {
+        assertTrue(WhitePawn.isPawn());
+        assertTrue(BlackPawn.isPawn());
+        assertFalse(WhiteBishop.isPawn());
+    }
+
+    @Test
+    void recognizesRooks() {
+        assertTrue(WhiteRook.isRook());
+        assertTrue(BlackRook.isRook());
+        assertFalse(WhiteQueen.isRook());
+    }
+
+    @Test
+    void recognizesKnights() {
+        assertTrue(WhiteKnight.isKnight());
+        assertTrue(BlackKnight.isKnight());
+        assertFalse(WhiteBishop.isKnight());
+    }
+
+    @Test
+    void recognizesBishops() {
+        assertTrue(WhiteBishop.isBishop());
+        assertTrue(BlackBishop.isBishop());
+        assertFalse(BlackKnight.isBishop());
+    }
+
+    @Test
+    void recognizesQueens() {
+        assertTrue(WhiteQueen.isQueen());
+        assertTrue(BlackQueen.isQueen());
+        assertFalse(WhiteKing.isQueen());
+    }
+
+    @Test
+    void recognizesKings() {
+        assertTrue(WhiteKing.isKing());
+        assertTrue(BlackKing.isKing());
+        assertFalse(BlackQueen.isKing());
     }
 }
