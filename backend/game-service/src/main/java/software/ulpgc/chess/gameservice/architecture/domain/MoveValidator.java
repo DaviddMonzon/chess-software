@@ -14,7 +14,8 @@ public record MoveValidator(Position position) {
         return List.of(
                 new TurnRule(position),
                 new CaptureRule(position),
-                new MovingPieceRule(position)
+                new MovingPieceRule(position),
+                new KingSafetyRule(position)
         );
     }
 }

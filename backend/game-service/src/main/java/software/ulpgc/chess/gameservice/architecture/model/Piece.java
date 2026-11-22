@@ -15,6 +15,10 @@ public enum Piece {
         this.color = color;
     }
 
+    public static Piece kingOf(Color color) {
+        return color == White ? WhiteKing : BlackKing;
+    }
+
     public Color color() {
         return color;
     }

@@ -35,6 +35,13 @@ public record Board(Map<Square, Piece> pieces) {
         return Optional.ofNullable(pieces.get(square));
     }
 
+    public Optional<Square> find(Piece piece) {
+        return pieces.entrySet().stream()
+                .filter(entry -> entry.getValue() == piece)
+                .map(Map.Entry::getKey)
+                .findFirst();
+    }
+
     public Optional<Piece> pieceAt(String square) {
         return pieceAt(Square.at(square));
     }

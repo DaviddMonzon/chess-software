@@ -95,6 +95,17 @@ public class BoardTest {
         assertEquals(Board.initial(), board);
     }
 
+    @Test
+    void findReturnsTheSquareOfAPiece() {
+        assertEquals(Optional.of(Square.at("e1")), board.find(WhiteKing));
+        assertEquals(Optional.of(Square.at("d8")), board.find(BlackQueen));
+    }
+
+    @Test
+    void findReturnsEmptyWhenThePieceIsNotOnTheBoard() {
+        assertEquals(Optional.empty(), board.without(Square.at("e1")).find(WhiteKing));
+    }
+
     private List<Piece> piecesOn(Rank rank) {
         return Arrays.stream(File.values()).flatMap(file -> board.pieceAt(new Square(file, rank)).stream()).toList();
     }

@@ -63,4 +63,10 @@ public class PieceTest {
         assertTrue(BlackKing.isKing());
         assertFalse(BlackQueen.isKing());
     }
+
+    @Test
+    void kingOfReturnsTheKingOfEachColor() {
+        assertEquals(WhiteKing, Piece.kingOf(White));
+        assertEquals(BlackKing, Piece.kingOf(Black));
+    }
 }

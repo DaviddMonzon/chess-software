@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.gameservice.architecture.model.Move;
 import software.ulpgc.chess.gameservice.architecture.model.Position;
 
+import java.util.Arrays;
+
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -33,5 +35,18 @@ public class MoveValidatorTest {
     @Test
     void allowsAKnightToJumpOverPieces() {
         assertTrue(validator.isLegal(Move.of("g1", "f3")));
+    }
+
+    @Test
+    void rejectsAMoveThatBreaksTheKingSafetyRule() {
+        MoveValidator inCheck = new MoveValidator(play("e2e4", "f7f6", "d1h5"));
+        assertFalse(inCheck.isLegal(Move.of("a7", "a6")));
+        assertTrue(inCheck.isLegal(Move.of("g7", "g6")));
+    }
+
+    private static Position play(String... moves) {
+        return Arrays.stream(moves)
+                .map(move -> Move.of(move.substring(0, 2), move.substring(2)))
+                .reduce(Position.initial(), (position, move) -> new NextPosition(position).after(move), (first, second) -> second);
     }
 }
