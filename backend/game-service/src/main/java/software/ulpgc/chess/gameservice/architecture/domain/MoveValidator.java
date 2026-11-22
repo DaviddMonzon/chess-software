@@ -13,7 +13,8 @@ public record MoveValidator(Position position) {
     private List<Rule> rules() {
         return List.of(
                 new TurnRule(position),
-                new CaptureRule(position)
+                new CaptureRule(position),
+                new MovingPieceRule(position)
         );
     }
 }

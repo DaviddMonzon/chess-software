@@ -24,4 +24,14 @@ public class MoveValidatorTest {
     void rejectsAMoveThatBreaksTheCaptureRule() {
         assertFalse(validator.isLegal(Move.of("d1", "d2")));
     }
+
+    @Test
+    void rejectsAMoveThatBreaksTheMovingPieceRule() {
+        assertFalse(validator.isLegal(Move.of("g1", "g3")));
+    }
+
+    @Test
+    void allowsAKnightToJumpOverPieces() {
+        assertTrue(validator.isLegal(Move.of("g1", "f3")));
+    }
 }
