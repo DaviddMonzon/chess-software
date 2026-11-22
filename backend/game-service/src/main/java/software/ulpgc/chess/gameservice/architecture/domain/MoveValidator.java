@@ -15,6 +15,7 @@ public record MoveValidator(Position position) {
                 new TurnRule(position),
                 new CaptureRule(position),
                 move -> new MovingPieceRule(position).allows(move) || new CastlingRule(position).allows(move),
+                new PromotionRule(position),
                 new KingSafetyRule(position)
         );
     }

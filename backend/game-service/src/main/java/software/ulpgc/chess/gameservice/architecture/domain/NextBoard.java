@@ -33,7 +33,7 @@ public record NextBoard(Position position) {
 
     private static Board moved(Board board, Move move) {
         return board.pieceAt(move.from())
-                .map(piece -> board.without(move.from()).with(move.to(), piece))
+                .map(piece -> board.without(move.from()).with(move.to(), move.promotion().orElse(piece)))
                 .orElseThrow(() -> new IllegalArgumentException("No piece at " + move.from()));
     }
 }

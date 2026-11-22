@@ -83,6 +83,14 @@ public class MoveValidatorTest {
         assertFalse(new MoveValidator(position).isLegal(Move.of("b5", "c6")));
     }
 
+    @Test
+    void requiresAPromotionPieceWhenAPawnReachesTheLastRank() {
+        MoveValidator validator = new MoveValidator(new Position(new Board(Map.of(
+                Square.at("e1"), WhiteKing, Square.at("a7"), WhitePawn, Square.at("h8"), BlackKing)), State.initial()));
+        assertTrue(validator.isLegal(Move.of("a7", "a8", WhiteQueen)));
+        assertFalse(validator.isLegal(Move.of("a7", "a8")));
+    }
+
     private static Position play(String... moves) {
         return Arrays.stream(moves)
                 .map(move -> Move.of(move.substring(0, 2), move.substring(2)))

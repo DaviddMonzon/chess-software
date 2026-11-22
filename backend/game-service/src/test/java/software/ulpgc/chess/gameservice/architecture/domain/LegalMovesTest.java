@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static java.util.stream.Collectors.toSet;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -60,5 +61,14 @@ public class LegalMovesTest {
         Position stalemate = new Position(new Board(Map.of(
                 Square.at("a8"), BlackKing, Square.at("b6"), WhiteQueen, Square.at("e1"), WhiteKing)), new State(Color.Black, Set.of()));
         assertTrue(new LegalMoves(stalemate).isEmpty());
+    }
+
+    @Test
+    void aPawnReachingTheLastRankGivesFourPromotions() {
+        Position promotion = new Position(new Board(Map.of(
+                Square.at("a1"), WhiteKing, Square.at("e7"), WhitePawn, Square.at("a8"), BlackKing)), new State(Color.White, Set.of()));
+        assertEquals(Set.of(Move.of("e7", "e8", WhiteQueen), Move.of("e7", "e8", WhiteRook),
+                        Move.of("e7", "e8", WhiteBishop), Move.of("e7", "e8", WhiteKnight)),
+                new LegalMoves(promotion).all().stream().filter(move -> move.from().equals(Square.at("e7"))).collect(toSet()));
     }
 }

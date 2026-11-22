@@ -1,8 +1,18 @@
 package software.ulpgc.chess.gameservice.architecture.model;
 
-public record Move(Square from, Square to) {
+import java.util.Optional;
+
+public record Move(Square from, Square to, Optional<Piece> promotion) {
+    public Move(Square from, Square to) {
+        this(from, to, Optional.empty());
+    }
+
     public static Move of(String from, String to) {
         return new Move(Square.at(from), Square.at(to));
+    }
+
+    public static Move of(String from, String to, Piece promotion) {
+        return new Move(Square.at(from), Square.at(to), Optional.of(promotion));
     }
 
     public int fileOffset() {

@@ -110,6 +110,21 @@ public class NextPositionTest {
     }
 
     @Test
+    void promotionReplacesThePawnWithTheChosenPiece() {
+        Position beforePromotion = new Position(new Board(Map.of(Square.at("e7"), WhitePawn)), State.initial());
+        assertEquals(new Board(Map.of(Square.at("e8"), WhiteQueen)),
+                new NextPosition(beforePromotion).after(Move.of("e7", "e8", WhiteQueen)).board());
+    }
+
+    @Test
+    void promotionCanAlsoCapture() {
+        Position beforePromotion = new Position(new Board(Map.of(Square.at("b2"), BlackPawn, Square.at("a1"), WhiteRook)),
+                new State(Black, Set.of()));
+        assertEquals(new Board(Map.of(Square.at("a1"), BlackKnight)),
+                new NextPosition(beforePromotion).after(Move.of("b2", "a1", BlackKnight)).board());
+    }
+
+    @Test
     void keepsTheCastlingRights() {
         assertEquals(State.initial().castlingRights(), afterE4.state().castlingRights());
     }
