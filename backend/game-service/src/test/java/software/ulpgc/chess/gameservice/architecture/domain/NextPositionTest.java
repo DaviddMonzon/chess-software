@@ -23,12 +23,12 @@ public class NextPositionTest {
 
     @Test
     void movesThePieceToTheDestinationSquare() {
-        assertEquals(Optional.of(WhitePawn), afterE4.board().pieceAt("e4"));
+        assertEquals(Optional.of(WhitePawn), afterE4.board().pieceAt(Square.at("e4")));
     }
 
     @Test
     void leavesTheOriginSquareEmpty() {
-        assertEquals(Optional.empty(), afterE4.board().pieceAt("e2"));
+        assertEquals(Optional.empty(), afterE4.board().pieceAt(Square.at("e2")));
     }
 
     @Test
@@ -56,17 +56,17 @@ public class NextPositionTest {
     @Test
     void movesTheRookWhenCastlingKingside() {
         Position castled = new NextPosition(kingsAndRooks()).after(Move.of("e1", "g1"));
-        assertEquals(Optional.of(WhiteKing), castled.board().pieceAt("g1"));
-        assertEquals(Optional.of(WhiteRook), castled.board().pieceAt("f1"));
-        assertEquals(Optional.empty(), castled.board().pieceAt("h1"));
+        assertEquals(Optional.of(WhiteKing), castled.board().pieceAt(Square.at("g1")));
+        assertEquals(Optional.of(WhiteRook), castled.board().pieceAt(Square.at("f1")));
+        assertEquals(Optional.empty(), castled.board().pieceAt(Square.at("h1")));
     }
 
     @Test
     void movesTheRookWhenCastlingQueenside() {
         Position castled = new NextPosition(kingsAndRooks()).after(Move.of("e1", "c1"));
-        assertEquals(Optional.of(WhiteKing), castled.board().pieceAt("c1"));
-        assertEquals(Optional.of(WhiteRook), castled.board().pieceAt("d1"));
-        assertEquals(Optional.empty(), castled.board().pieceAt("a1"));
+        assertEquals(Optional.of(WhiteKing), castled.board().pieceAt(Square.at("c1")));
+        assertEquals(Optional.of(WhiteRook), castled.board().pieceAt(Square.at("d1")));
+        assertEquals(Optional.empty(), castled.board().pieceAt(Square.at("a1")));
     }
 
     @Test

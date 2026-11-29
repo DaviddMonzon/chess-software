@@ -42,10 +42,6 @@ public record Board(Map<Square, Piece> pieces) {
                 .findFirst();
     }
 
-    public Optional<Piece> pieceAt(String square) {
-        return pieceAt(Square.at(square));
-    }
-
     public boolean isPathClear(Square from, Square to) {
         return Stream.iterate(from.towards(to), square -> !square.equals(to), square -> square.towards(to))
                 .allMatch(square -> pieceAt(square).isEmpty());

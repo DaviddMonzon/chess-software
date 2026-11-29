@@ -45,11 +45,6 @@ public class BoardTest {
     }
 
     @Test
-    void pieceAtAcceptsSquareName() {
-        assertEquals(board.pieceAt(Square.at("e1")), board.pieceAt("e1"));
-    }
-
-    @Test
     void doesNotChangeWhenOriginalPiecesChange() {
         Map<Square, Piece> pieces = new HashMap<>();
         Board emptyBoard = new Board(pieces);
@@ -74,18 +69,18 @@ public class BoardTest {
 
     @Test
     void withoutRemovesThePieceOnASquare() {
-        assertTrue(board.without(Square.at("e2")).pieceAt("e2").isEmpty());
+        assertTrue(board.without(Square.at("e2")).pieceAt(Square.at("e2")).isEmpty());
         assertEquals(31, board.without(Square.at("e2")).pieces().size());
     }
 
     @Test
     void withPutsAPieceOnAnEmptySquare() {
-        assertEquals(Optional.of(WhiteQueen), board.with(Square.at("e4"), WhiteQueen).pieceAt("e4"));
+        assertEquals(Optional.of(WhiteQueen), board.with(Square.at("e4"), WhiteQueen).pieceAt(Square.at("e4")));
     }
 
     @Test
     void withReplacesThePieceOnAnOccupiedSquare() {
-        assertEquals(Optional.of(WhiteQueen), board.with(Square.at("e7"), WhiteQueen).pieceAt("e7"));
+        assertEquals(Optional.of(WhiteQueen), board.with(Square.at("e7"), WhiteQueen).pieceAt(Square.at("e7")));
         assertEquals(32, board.with(Square.at("e7"), WhiteQueen).pieces().size());
     }
 
