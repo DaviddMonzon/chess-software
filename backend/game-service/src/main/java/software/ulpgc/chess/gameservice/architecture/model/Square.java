@@ -9,6 +9,10 @@ public record Square(File file, Rank rank) {
         return new Square(File.of(square.charAt(0)), Rank.of(square.charAt(1) - '0'));
     }
 
+    public String name() {
+        return String.valueOf(file.symbol()) + rank.value();
+    }
+
     public Square towards(Square target) {
         return new Square(File.values()[file.ordinal() + Integer.signum(target.file.ordinal() - file.ordinal())],
                 Rank.values()[rank.ordinal() + Integer.signum(target.rank.ordinal() - rank.ordinal())]);

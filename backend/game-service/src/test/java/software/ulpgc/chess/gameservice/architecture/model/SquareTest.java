@@ -33,6 +33,16 @@ public class SquareTest {
     }
 
     @Test
+    void nameIsFileLetterAndRankNumber() {
+        assertEquals("e4", new Square(File.E, Rank.R4).name());
+    }
+
+    @Test
+    void nameIsTheReverseOfAt() {
+        assertEquals("h8", Square.at("h8").name());
+    }
+
+    @Test
     void towardsStepsOneSquareAlongAFile() {
         assertEquals(Square.at("e5"), Square.at("e4").towards(Square.at("e8")));
     }
