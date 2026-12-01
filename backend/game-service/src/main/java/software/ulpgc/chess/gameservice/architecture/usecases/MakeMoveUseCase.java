@@ -17,7 +17,7 @@ public class MakeMoveUseCase {
         this.store = store;
     }
 
-    public GameStatus execute(String id, Move move) {
+    public synchronized GameStatus execute(String id, Move move) {
         Game game = store.load(id).orElseThrow();
         Position position = new GameReplay(game).current();
         if (!new MoveValidator(position).isLegal(move)) throw new IllegalArgumentException("Illegal move");
