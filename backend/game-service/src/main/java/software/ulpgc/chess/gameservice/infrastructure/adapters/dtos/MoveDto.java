@@ -4,6 +4,7 @@ import software.ulpgc.chess.gameservice.architecture.model.Move;
 import software.ulpgc.chess.gameservice.architecture.model.Piece;
 import software.ulpgc.chess.gameservice.architecture.model.Square;
 
+import java.util.Arrays;
 import java.util.Optional;
 
 public record MoveDto(String from, String to, String promotion) {
@@ -12,10 +13,17 @@ public record MoveDto(String from, String to, String promotion) {
     }
 
     public Move toMove() {
-        return new Move(squareOf(from), squareOf(to), Optional.ofNullable(promotion).map(Piece::valueOf));
+        return new Move(squareOf(from), squareOf(to), Optional.ofNullable(promotion).map(MoveDto::pieceOf));
     }
 
     private static Square squareOf(String name) {
         return Square.at(Optional.ofNullable(name).orElseThrow(() -> new IllegalArgumentException("Missing square")));
+    }
+
+    private static Piece pieceOf(String name) {
+        return Arrays.stream(Piece.values())
+                .filter(piece -> piece.name().equals(name))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Invalid promotion: " + name));
     }
 }
