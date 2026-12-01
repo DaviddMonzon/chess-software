@@ -10,6 +10,7 @@ bin/
 *.war
 *.zip
 *.exe
+*.db
 
 ### IntelliJ IDEA ###
 .idea/modules.xml
