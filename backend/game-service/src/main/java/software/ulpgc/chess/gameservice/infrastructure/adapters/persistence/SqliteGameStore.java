@@ -15,7 +15,7 @@ import java.sql.Statement;
 import java.util.Arrays;
 import java.util.Optional;
 
-public class SqliteGameStore implements GameStore {
+public class SqliteGameStore implements GameStore, AutoCloseable {
     private static final String CREATE_TABLE = """
             CREATE TABLE IF NOT EXISTS games (
                 id TEXT PRIMARY KEY,
@@ -63,6 +63,11 @@ public class SqliteGameStore implements GameStore {
         } catch (SQLException e) {
             throw new RuntimeException("Could not save game " + id, e);
         }
+    }
+
+    @Override
+    public void close() throws SQLException {
+        connection.close();
     }
 
     private static String movesOf(Game game) {
