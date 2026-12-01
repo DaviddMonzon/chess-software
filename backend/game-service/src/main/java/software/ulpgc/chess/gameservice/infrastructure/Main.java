@@ -12,21 +12,22 @@ import software.ulpgc.chess.gameservice.architecture.usecases.RetrieveGameUseCas
 import software.ulpgc.chess.gameservice.infrastructure.adapters.endpoints.CreateGameEndPoint;
 import software.ulpgc.chess.gameservice.infrastructure.adapters.endpoints.MakeMoveEndPoint;
 import software.ulpgc.chess.gameservice.infrastructure.adapters.endpoints.RetrieveGameEndPoint;
-import software.ulpgc.chess.gameservice.infrastructure.adapters.persistence.InMemoryGameStore;
+import software.ulpgc.chess.gameservice.infrastructure.adapters.persistence.SqliteGameStore;
 
+import java.io.File;
+import java.sql.SQLException;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
 import static io.javalin.http.ContentType.APPLICATION_JSON;
 
 public class Main {
-    private static final GameStore store = new InMemoryGameStore();
-
-    static void main() {
-        Javalin.create(Main::init).start(8080);
+    static void main() throws SQLException {
+        GameStore store = new SqliteGameStore(new File("games.db"));
+        Javalin.create(config -> init(config, store)).start(8080);
     }
 
-    private static void init(JavalinConfig config) {
+    private static void init(JavalinConfig config, GameStore store) {
         config.routes.post("/games", new CreateGameEndPoint(new CreateGameUseCase(store)));
         config.routes.get("/games/{id}", new RetrieveGameEndPoint(new RetrieveGameUseCase(store)));
         config.routes.post("/games/{id}/moves", new MakeMoveEndPoint(new MakeMoveUseCase(store)));
