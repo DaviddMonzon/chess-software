@@ -1,9 +1,7 @@
 package software.ulpgc.chess.gameservice.infrastructure.adapters.persistence;
 
-import com.google.gson.Gson;
 import software.ulpgc.chess.gameservice.architecture.model.Game;
 import software.ulpgc.chess.gameservice.architecture.ports.GameStore;
-import software.ulpgc.chess.gameservice.infrastructure.adapters.dtos.MoveDto;
 
 import java.io.File;
 import java.sql.Connection;
@@ -12,7 +10,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.Arrays;
 import java.util.Optional;
 
 public class SqliteGameStore implements GameStore, AutoCloseable {
@@ -30,6 +27,7 @@ public class SqliteGameStore implements GameStore, AutoCloseable {
             """;
 
     private final Connection connection;
+    private final JsonGameSerializer serializer = new JsonGameSerializer();
 
     public SqliteGameStore(File file) throws SQLException {
         this.connection = DriverManager.getConnection("jdbc:sqlite:" + file.getPath());
@@ -47,7 +45,7 @@ public class SqliteGameStore implements GameStore, AutoCloseable {
         try (PreparedStatement statement = connection.prepareStatement(SELECT_BY_ID)) {
             statement.setString(1, id);
             try (ResultSet cursor = statement.executeQuery()) {
-                return cursor.next() ? Optional.of(gameFrom(cursor.getString("moves"))) : Optional.empty();
+                return cursor.next() ? Optional.of(serializer.deserialize(cursor.getString("moves"))) : Optional.empty();
             }
         } catch (SQLException e) {
             throw new RuntimeException("Could not load game " + id, e);
@@ -58,7 +56,7 @@ public class SqliteGameStore implements GameStore, AutoCloseable {
     public void save(String id, Game game) {
         try (PreparedStatement statement = connection.prepareStatement(UPSERT)) {
             statement.setString(1, id);
-            statement.setString(2, movesOf(game));
+            statement.setString(2, serializer.serialize(game));
             statement.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException("Could not save game " + id, e);
@@ -68,13 +66,5 @@ public class SqliteGameStore implements GameStore, AutoCloseable {
     @Override
     public void close() throws SQLException {
         connection.close();
-    }
-
-    private static String movesOf(Game game) {
-        return new Gson().toJson(game.moves().stream().map(MoveDto::of).toList());
-    }
-
-    private static Game gameFrom(String moves) {
-        return new Game(Arrays.stream(new Gson().fromJson(moves, MoveDto[].class)).map(MoveDto::toMove).toList());
     }
 }
