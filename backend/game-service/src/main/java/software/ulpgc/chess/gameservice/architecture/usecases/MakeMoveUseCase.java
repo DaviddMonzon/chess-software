@@ -10,7 +10,13 @@ import software.ulpgc.chess.gameservice.architecture.model.Move;
 import software.ulpgc.chess.gameservice.architecture.model.Position;
 import software.ulpgc.chess.gameservice.architecture.ports.GameStore;
 
-public record MakeMoveUseCase(GameStore store) {
+public class MakeMoveUseCase {
+    private final GameStore store;
+
+    public MakeMoveUseCase(GameStore store) {
+        this.store = store;
+    }
+
     public GameStatus execute(String id, Move move) {
         Game game = store.load(id).orElseThrow();
         Position position = new GameReplay(game).current();

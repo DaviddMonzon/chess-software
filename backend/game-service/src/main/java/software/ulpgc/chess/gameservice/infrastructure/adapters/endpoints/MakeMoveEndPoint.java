@@ -12,7 +12,13 @@ import java.util.Optional;
 
 import static io.javalin.http.ContentType.APPLICATION_JSON;
 
-public record MakeMoveEndPoint(MakeMoveUseCase useCase) implements Handler {
+public class MakeMoveEndPoint implements Handler {
+    private final MakeMoveUseCase useCase;
+
+    public MakeMoveEndPoint(MakeMoveUseCase useCase) {
+        this.useCase = useCase;
+    }
+
     @Override
     public void handle(Context context) {
         context.contentType(APPLICATION_JSON).result(new Gson().toJson(Map.of("status", useCase.execute(context.pathParam("id"), moveOf(context)))));

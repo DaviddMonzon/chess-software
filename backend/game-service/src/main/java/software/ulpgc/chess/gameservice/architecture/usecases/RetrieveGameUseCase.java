@@ -7,7 +7,13 @@ import software.ulpgc.chess.gameservice.architecture.model.GameOverview;
 import software.ulpgc.chess.gameservice.architecture.model.Position;
 import software.ulpgc.chess.gameservice.architecture.ports.GameStore;
 
-public record RetrieveGameUseCase(GameStore store) {
+public class RetrieveGameUseCase {
+    private final GameStore store;
+
+    public RetrieveGameUseCase(GameStore store) {
+        this.store = store;
+    }
+
     public GameOverview execute(String id) {
         return overviewOf(store.load(id).orElseThrow());
     }
