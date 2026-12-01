@@ -8,7 +8,6 @@ import software.ulpgc.chess.gameservice.architecture.model.Square;
 import software.ulpgc.chess.gameservice.infrastructure.adapters.persistence.InMemoryGameStore;
 
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -55,6 +54,6 @@ public class RetrieveGameUseCaseTest {
 
     @Test
     void unknownGameIsRejected() {
-        assertThrows(NoSuchElementException.class, () -> retrieveGame.execute("unknown"));
+        assertThrows(GameNotFoundException.class, () -> retrieveGame.execute("unknown"));
     }
 }

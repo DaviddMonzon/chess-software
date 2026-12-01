@@ -15,7 +15,7 @@ public class RetrieveGameUseCase {
     }
 
     public GameOverview execute(String id) {
-        return overviewOf(store.load(id).orElseThrow());
+        return overviewOf(store.load(id).orElseThrow(() -> new GameNotFoundException(id)));
     }
 
     private GameOverview overviewOf(Game game) {

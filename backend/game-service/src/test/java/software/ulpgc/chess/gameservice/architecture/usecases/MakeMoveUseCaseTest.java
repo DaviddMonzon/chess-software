@@ -5,7 +5,6 @@ import software.ulpgc.chess.gameservice.architecture.model.Game;
 import software.ulpgc.chess.gameservice.architecture.model.Move;
 import software.ulpgc.chess.gameservice.infrastructure.adapters.persistence.InMemoryGameStore;
 
-import java.util.NoSuchElementException;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -37,7 +36,7 @@ public class MakeMoveUseCaseTest {
 
     @Test
     void moveInAnUnknownGameIsRejected() {
-        assertThrows(NoSuchElementException.class, () -> makeMove.execute("unknown", Move.of("e2", "e4")));
+        assertThrows(GameNotFoundException.class, () -> makeMove.execute("unknown", Move.of("e2", "e4")));
     }
 
     @Test

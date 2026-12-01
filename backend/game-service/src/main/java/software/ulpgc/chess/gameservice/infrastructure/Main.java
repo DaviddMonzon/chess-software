@@ -7,6 +7,7 @@ import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
 import software.ulpgc.chess.gameservice.architecture.ports.GameStore;
 import software.ulpgc.chess.gameservice.architecture.usecases.CreateGameUseCase;
+import software.ulpgc.chess.gameservice.architecture.usecases.GameNotFoundException;
 import software.ulpgc.chess.gameservice.architecture.usecases.MakeMoveUseCase;
 import software.ulpgc.chess.gameservice.architecture.usecases.RetrieveGameUseCase;
 import software.ulpgc.chess.gameservice.infrastructure.adapters.endpoints.CreateGameEndPoint;
@@ -17,7 +18,6 @@ import software.ulpgc.chess.gameservice.infrastructure.adapters.persistence.Sqli
 import java.io.File;
 import java.sql.SQLException;
 import java.util.Map;
-import java.util.NoSuchElementException;
 
 import static io.javalin.http.ContentType.APPLICATION_JSON;
 
@@ -33,7 +33,7 @@ public class Main {
         config.routes.post("/games/{id}/moves", new MakeMoveEndPoint(new MakeMoveUseCase(store)));
         config.routes.exception(IllegalArgumentException.class, (exception, context) -> error(context, 400, exception.getMessage()));
         config.routes.exception(JsonParseException.class, (exception, context) -> error(context, 400, "Invalid JSON"));
-        config.routes.exception(NoSuchElementException.class, (exception, context) -> error(context, 404, "Game not found"));
+        config.routes.exception(GameNotFoundException.class, (exception, context) -> error(context, 404, "Game not found"));
     }
 
     private static void error(Context context, int status, String message) {
