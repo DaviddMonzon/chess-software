@@ -4,7 +4,13 @@ import software.ulpgc.chess.gameservice.architecture.model.Move;
 import software.ulpgc.chess.gameservice.architecture.model.Piece;
 import software.ulpgc.chess.gameservice.architecture.model.Position;
 
-public record MovingPieceRule(Position position) implements Rule {
+public class MovingPieceRule implements Rule {
+    private final Position position;
+
+    public MovingPieceRule(Position position) {
+        this.position = position;
+    }
+
     @Override
     public boolean allows(Move move) {
         return position.board().pieceAt(move.from())

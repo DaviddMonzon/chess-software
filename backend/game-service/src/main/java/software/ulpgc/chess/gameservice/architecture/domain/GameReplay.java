@@ -6,7 +6,13 @@ import software.ulpgc.chess.gameservice.architecture.model.Position;
 import java.util.stream.Gatherers;
 import java.util.stream.Stream;
 
-public record GameReplay(Game game) {
+public class GameReplay {
+    private final Game game;
+
+    public GameReplay(Game game) {
+        this.game = game;
+    }
+
     public Stream<Position> positions() {
         return Stream.concat(Stream.of(Position.initial()), positionsAfterEachMove());
     }

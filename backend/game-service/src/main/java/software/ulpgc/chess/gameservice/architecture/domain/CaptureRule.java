@@ -8,7 +8,13 @@ import software.ulpgc.chess.gameservice.architecture.model.Square;
 
 import java.util.Optional;
 
-public record CaptureRule(Position position) implements Rule {
+public class CaptureRule implements Rule {
+    private final Position position;
+
+    public CaptureRule(Position position) {
+        this.position = position;
+    }
+
     @Override
     public boolean allows(Move move) {
         return colorAt(move.to()).isEmpty() || !colorAt(move.to()).equals(colorAt(move.from()));

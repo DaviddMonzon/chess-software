@@ -9,7 +9,15 @@ import software.ulpgc.chess.gameservice.architecture.model.Square;
 import java.util.Map;
 import java.util.stream.Stream;
 
-public record AttackDetector(Position position, Color attacker) {
+public class AttackDetector {
+    private final Position position;
+    private final Color attacker;
+
+    public AttackDetector(Position position, Color attacker) {
+        this.position = position;
+        this.attacker = attacker;
+    }
+
     public boolean isAttacked(Square square) {
         Rule rule = ruleWithTargetOn(square);
         return attackerSquares().anyMatch(from -> rule.allows(new Move(from, square)));

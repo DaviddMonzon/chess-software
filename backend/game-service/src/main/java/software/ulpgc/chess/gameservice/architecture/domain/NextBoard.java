@@ -9,7 +9,13 @@ import software.ulpgc.chess.gameservice.architecture.model.Square;
 
 import java.util.Optional;
 
-public record NextBoard(Position position) {
+public class NextBoard {
+    private final Position position;
+
+    public NextBoard(Position position) {
+        this.position = position;
+    }
+
     public Board after(Move move) {
         Board board = moved(position.board(), move);
         return castlingOf(move).map(right -> moved(board, right.rookMove()))

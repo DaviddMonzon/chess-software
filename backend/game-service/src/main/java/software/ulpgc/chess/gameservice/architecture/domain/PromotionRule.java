@@ -7,7 +7,13 @@ import software.ulpgc.chess.gameservice.architecture.model.Rank;
 
 import static software.ulpgc.chess.gameservice.architecture.model.Color.White;
 
-public record PromotionRule(Position position) implements Rule {
+public class PromotionRule implements Rule {
+    private final Position position;
+
+    public PromotionRule(Position position) {
+        this.position = position;
+    }
+
     @Override
     public boolean allows(Move move) {
         return position.board().pieceAt(move.from())

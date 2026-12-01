@@ -7,7 +7,13 @@ import software.ulpgc.chess.gameservice.architecture.model.Piece;
 import software.ulpgc.chess.gameservice.architecture.model.Position;
 import software.ulpgc.chess.gameservice.architecture.model.Square;
 
-public record CastlingRule(Position position) implements Rule {
+public class CastlingRule implements Rule {
+    private final Position position;
+
+    public CastlingRule(Position position) {
+        this.position = position;
+    }
+
     @Override
     public boolean allows(Move move) {
         return position.board().pieceAt(move.from())

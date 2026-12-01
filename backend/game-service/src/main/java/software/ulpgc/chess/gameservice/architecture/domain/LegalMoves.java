@@ -11,7 +11,13 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-public record LegalMoves(Position position) {
+public class LegalMoves {
+    private final Position position;
+
+    public LegalMoves(Position position) {
+        this.position = position;
+    }
+
     public List<Move> all() {
         return moves().toList();
     }

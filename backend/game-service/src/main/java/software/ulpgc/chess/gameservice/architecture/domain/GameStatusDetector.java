@@ -5,7 +5,13 @@ import software.ulpgc.chess.gameservice.architecture.model.Position;
 
 import static software.ulpgc.chess.gameservice.architecture.model.GameStatus.*;
 
-public record GameStatusDetector(Position position) {
+public class GameStatusDetector {
+    private final Position position;
+
+    public GameStatusDetector(Position position) {
+        this.position = position;
+    }
+
     public GameStatus status() {
         return hasLegalMoves() ? statusWithMoves() : statusWithoutMoves();
     }

@@ -8,7 +8,15 @@ import software.ulpgc.chess.gameservice.architecture.model.Square;
 
 import java.util.Optional;
 
-public record PawnRule(Position position, Color color) implements Rule {
+public class PawnRule implements Rule {
+    private final Position position;
+    private final Color color;
+
+    public PawnRule(Position position, Color color) {
+        this.position = position;
+        this.color = color;
+    }
+
     @Override
     public boolean allows(Move move) {
         return isAdvance(move) || isDoubleAdvance(move) || isCapture(move);

@@ -5,7 +5,13 @@ import software.ulpgc.chess.gameservice.architecture.model.Position;
 
 import java.util.List;
 
-public record MoveValidator(Position position) {
+public class MoveValidator {
+    private final Position position;
+
+    public MoveValidator(Position position) {
+        this.position = position;
+    }
+
     public boolean isLegal(Move move) {
         return rules().stream().allMatch(rule -> rule.allows(move));
     }

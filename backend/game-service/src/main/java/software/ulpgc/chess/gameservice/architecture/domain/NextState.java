@@ -12,7 +12,13 @@ import java.util.Set;
 
 import static java.util.stream.Collectors.toSet;
 
-public record NextState(Position position) {
+public class NextState {
+    private final Position position;
+
+    public NextState(Position position) {
+        this.position = position;
+    }
+
     public State after(Move move) {
         return new State(position.state().turn().opposite(), castlingRightsAfter(move), enPassantTargetAfter(move));
     }
