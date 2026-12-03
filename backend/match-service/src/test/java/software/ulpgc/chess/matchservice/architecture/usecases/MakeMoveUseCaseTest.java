@@ -24,6 +24,14 @@ public class MakeMoveUseCaseTest {
     }
 
     @Test
+    void moveIsForwardedToTheGameOfTheMatch() {
+        new JoinMatchUseCase(store).execute(id, "bob");
+        makeMove.execute(id, "alice", move);
+        assertEquals("g1", gateway.movedGameId());
+        assertEquals(move, gateway.movedMove());
+    }
+
+    @Test
     void playerWithoutTheTurnCannotMove() {
         new JoinMatchUseCase(store).execute(id, "bob");
         assertThrows(IllegalArgumentException.class, () -> makeMove.execute(id, "bob", move));

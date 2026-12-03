@@ -6,6 +6,8 @@ import software.ulpgc.chess.matchservice.architecture.ports.GameGateway;
 
 public class FakeGameGateway implements GameGateway {
     private final Color turn;
+    private String movedGameId;
+    private Move movedMove;
 
     public FakeGameGateway(Color turn) {
         this.turn = turn;
@@ -23,6 +25,16 @@ public class FakeGameGateway implements GameGateway {
 
     @Override
     public String move(String gameId, Move move) {
+        this.movedGameId = gameId;
+        this.movedMove = move;
         return "Ongoing";
+    }
+
+    public String movedGameId() {
+        return movedGameId;
+    }
+
+    public Move movedMove() {
+        return movedMove;
     }
 }
