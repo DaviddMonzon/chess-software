@@ -18,8 +18,8 @@ public class HttpGameGatewayTest {
         config.routes.post("/games", context -> context.status(201).result("{\"id\":\"g1\"}"));
         config.routes.get("/games/g1", context -> context.result("{\"turn\":\"Black\"}"));
         config.routes.post("/games/g1/moves", HttpGameGatewayTest::answerMove);
-    }).start(18080);
-    private final HttpGameGateway gateway = new HttpGameGateway("http://localhost:18080");
+    }).start(0);
+    private final HttpGameGateway gateway = new HttpGameGateway("http://localhost:" + gameService.port());
 
     private static void answerMove(Context context) {
         if (context.body().contains("\"to\":\"e4\"")) context.result("{\"status\":\"Ongoing\"}");
@@ -51,6 +51,11 @@ public class HttpGameGatewayTest {
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
                 () -> gateway.move("g1", new Move("e2", "e5", Optional.empty())));
         assertEquals("Illegal move", exception.getMessage());
+    }
+
+    @Test
+    void unexpectedAnswerIsReportedAsUnavailable() {
+        assertThrows(UncheckedIOException.class, () -> gateway.turn("unknown"));
     }
 
     @Test
