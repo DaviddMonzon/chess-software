@@ -1,0 +1,33 @@
+package software.ulpgc.chess.matchservice.architecture.usecases;
+
+import org.junit.jupiter.api.Test;
+import software.ulpgc.chess.matchservice.architecture.model.Color;
+import software.ulpgc.chess.matchservice.infrastructure.adapters.persistence.InMemoryMatchStore;
+
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+public class JoinMatchUseCaseTest {
+    private final InMemoryMatchStore store = new InMemoryMatchStore();
+    private final String id = new CreateMatchUseCase(store, new FakeGameGateway(Color.White)).execute("alice");
+    private final JoinMatchUseCase joinMatch = new JoinMatchUseCase(store);
+
+    @Test
+    void joinedPlayerIsStoredAsBlack() {
+        joinMatch.execute(id, "bob");
+        assertEquals(Optional.of("bob"), store.load(id).orElseThrow().black());
+    }
+
+    @Test
+    void cannotJoinAMatchThatAlreadyHasAnOpponent() {
+        joinMatch.execute(id, "bob");
+        assertThrows(IllegalStateException.class, () -> joinMatch.execute(id, "carol"));
+    }
+
+    @Test
+    void unknownMatchIsNotFound() {
+        assertThrows(MatchNotFoundException.class, () -> joinMatch.execute("unknown", "bob"));
+    }
+}

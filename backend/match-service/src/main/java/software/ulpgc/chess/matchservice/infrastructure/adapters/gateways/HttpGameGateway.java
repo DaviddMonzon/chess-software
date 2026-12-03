@@ -1,0 +1,81 @@
+package software.ulpgc.chess.matchservice.infrastructure.adapters.gateways;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+import software.ulpgc.chess.matchservice.architecture.model.Color;
+import software.ulpgc.chess.matchservice.architecture.model.Move;
+import software.ulpgc.chess.matchservice.architecture.ports.GameGateway;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+
+public class HttpGameGateway implements GameGateway {
+    private static final Duration TIMEOUT = Duration.ofSeconds(5);
+    private final String url;
+    private final HttpClient client;
+
+    public HttpGameGateway(String url) {
+        this.url = url;
+        this.client = HttpClient.newHttpClient();
+    }
+
+    @Override
+    public String create() {
+        return field("id", send(post("/games", "")));
+    }
+
+    @Override
+    public Color turn(String gameId) {
+        return Color.valueOf(field("turn", send(get("/games/" + gameId))));
+    }
+
+    @Override
+    public String move(String gameId, Move move) {
+        return field("status", send(post("/games/" + gameId + "/moves", bodyOf(move))));
+    }
+
+    private HttpRequest get(String path) {
+        return HttpRequest.newBuilder(URI.create(url + path)).timeout(TIMEOUT).GET().build();
+    }
+
+    private HttpRequest post(String path, String body) {
+        return HttpRequest.newBuilder(URI.create(url + path)).timeout(TIMEOUT).POST(HttpRequest.BodyPublishers.ofString(body)).build();
+    }
+
+    private String bodyOf(Move move) {
+        return new Gson().toJson(new MoveBody(move.from(), move.to(), move.promotion().orElse(null)));
+    }
+
+    private String send(HttpRequest request) {
+        try {
+            return checked(client.send(request, HttpResponse.BodyHandlers.ofString()));
+        } catch (IOException e) {
+            throw unavailable(e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw unavailable(new IOException(e));
+        }
+    }
+
+    private String checked(HttpResponse<String> response) {
+        if (response.statusCode() == 400) throw new IllegalArgumentException(field("error", response.body()));
+        if (response.statusCode() >= 300) throw unavailable(new IOException("Game service answered " + response.statusCode()));
+        return response.body();
+    }
+
+    private static UncheckedIOException unavailable(IOException cause) {
+        return new UncheckedIOException("Game service unavailable", cause);
+    }
+
+    private String field(String name, String json) {
+        return new Gson().fromJson(json, JsonObject.class).get(name).getAsString();
+    }
+
+    private record MoveBody(String from, String to, String promotion) {
+    }
+}
