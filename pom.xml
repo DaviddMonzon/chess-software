@@ -11,6 +11,7 @@
 
     <modules>
         <module>backend/game-service</module>
+        <module>backend/match-service</module>
     </modules>
 
     <properties>
