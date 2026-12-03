@@ -23,6 +23,6 @@ public class FakeGameGateway implements GameGateway {
 
     @Override
     public String move(String gameId, Move move) {
-        return "InProgress";
+        return "Ongoing";
     }
 }

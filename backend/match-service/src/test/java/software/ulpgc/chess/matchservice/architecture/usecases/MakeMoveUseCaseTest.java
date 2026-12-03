@@ -20,7 +20,7 @@ public class MakeMoveUseCaseTest {
     @Test
     void playerWithTheTurnMoves() {
         new JoinMatchUseCase(store).execute(id, "bob");
-        assertEquals("InProgress", makeMove.execute(id, "alice", move));
+        assertEquals("Ongoing", makeMove.execute(id, "alice", move));
     }
 
     @Test

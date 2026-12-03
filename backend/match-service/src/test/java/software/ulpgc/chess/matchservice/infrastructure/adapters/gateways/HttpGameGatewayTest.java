@@ -22,7 +22,7 @@ public class HttpGameGatewayTest {
     private final HttpGameGateway gateway = new HttpGameGateway("http://localhost:18080");
 
     private static void answerMove(Context context) {
-        if (context.body().contains("\"to\":\"e4\"")) context.result("{\"status\":\"InProgress\"}");
+        if (context.body().contains("\"to\":\"e4\"")) context.result("{\"status\":\"Ongoing\"}");
         else context.status(400).result("{\"error\":\"Illegal move\"}");
     }
 
@@ -43,7 +43,7 @@ public class HttpGameGatewayTest {
 
     @Test
     void legalMoveReturnsTheStatus() {
-        assertEquals("InProgress", gateway.move("g1", new Move("e2", "e4", Optional.empty())));
+        assertEquals("Ongoing", gateway.move("g1", new Move("e2", "e4", Optional.empty())));
     }
 
     @Test
