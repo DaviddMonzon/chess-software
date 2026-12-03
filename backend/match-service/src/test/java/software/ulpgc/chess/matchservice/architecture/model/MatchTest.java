@@ -1,0 +1,61 @@
+package software.ulpgc.chess.matchservice.architecture.model;
+
+import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+public class MatchTest {
+    private final Match match = new Match("m1", "g1", "alice", Optional.empty(), LocalDate.of(2026, 12, 3));
+
+    @Test
+    void newMatchIsAwaitingOpponent() {
+        assertTrue(match.isAwaitingOpponent());
+    }
+
+    @Test
+    void joinedByFillsBlack() {
+        assertEquals(Optional.of("bob"), match.joinedBy("bob").black());
+    }
+
+    @Test
+    void joinedMatchIsNotAwaitingOpponent() {
+        assertFalse(match.joinedBy("bob").isAwaitingOpponent());
+    }
+
+    @Test
+    void joinedByDoesNotChangeTheOriginalMatch() {
+        match.joinedBy("bob");
+        assertTrue(match.isAwaitingOpponent());
+    }
+
+    @Test
+    void cannotJoinAMatchThatAlreadyHasAnOpponent() {
+        assertThrows(IllegalStateException.class, () -> match.joinedBy("bob").joinedBy("carol"));
+    }
+
+    @Test
+    void cannotJoinYourOwnMatch() {
+        assertThrows(IllegalArgumentException.class, () -> match.joinedBy("alice"));
+    }
+
+    @Test
+    void whitePlaysWhite() {
+        assertEquals(Optional.of(Color.White), match.colorOf("alice"));
+    }
+
+    @Test
+    void blackPlaysBlack() {
+        assertEquals(Optional.of(Color.Black), match.joinedBy("bob").colorOf("bob"));
+    }
+
+    @Test
+    void outsiderHasNoColor() {
+        assertEquals(Optional.empty(), match.joinedBy("bob").colorOf("carol"));
+    }
+}
