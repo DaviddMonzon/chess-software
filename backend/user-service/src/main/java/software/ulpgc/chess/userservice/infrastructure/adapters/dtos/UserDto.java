@@ -21,7 +21,7 @@ public record UserDto(String nickname, String name, String birthDate, String gen
         try {
             return LocalDate.parse(required(birthDate, "birthDate"));
         } catch (DateTimeParseException e) {
-            throw new IllegalArgumentException("Invalid birth date: " + birthDate);
+            throw new IllegalArgumentException("Invalid birthDate: " + birthDate);
         }
     }
 

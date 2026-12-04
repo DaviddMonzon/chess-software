@@ -56,7 +56,7 @@ public class UserDtoTest {
 
     @Test
     void invalidBirthDateIsRejected() {
-        assertEquals("Invalid birth date: 23/07/1976", messageOf(new UserDto("Judit_P", "Judit", "23/07/1976", "Female", null)));
+        assertEquals("Invalid birthDate: 23/07/1976", messageOf(new UserDto("Judit_P", "Judit", "23/07/1976", "Female", null)));
     }
 
     @Test
