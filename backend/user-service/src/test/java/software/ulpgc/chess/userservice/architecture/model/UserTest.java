@@ -74,6 +74,11 @@ public class UserTest {
     }
 
     @Test
+    void acceptsBirthDateToday() {
+        assertDoesNotThrow(() -> new User("David_92", "David", LocalDate.now(), Gender.Male, Optional.empty()));
+    }
+
+    @Test
     void acceptsHttpAndHttpsPhotoUrls() {
         assertDoesNotThrow(() -> userWithPhoto("https://example.com/david.png"));
         assertDoesNotThrow(() -> userWithPhoto("http://example.com/david.png"));
