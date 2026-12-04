@@ -1,0 +1,39 @@
+package software.ulpgc.chess.userservice.infrastructure.adapters.dtos;
+
+import software.ulpgc.chess.userservice.architecture.model.Gender;
+import software.ulpgc.chess.userservice.architecture.model.User;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.Arrays;
+import java.util.Optional;
+
+public record UserDto(String nickname, String name, String birthDate, String gender, String photoUrl) {
+    public static UserDto of(User user) {
+        return new UserDto(user.nickname(), user.name(), user.birthDate().toString(), user.gender().name(), user.photoUrl().orElse(null));
+    }
+
+    public User toUser() {
+        return new User(required(nickname, "nickname"), required(name, "name"), toBirthDate(), toGender(), Optional.ofNullable(photoUrl));
+    }
+
+    private LocalDate toBirthDate() {
+        try {
+            return LocalDate.parse(required(birthDate, "birthDate"));
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("Invalid birth date: " + birthDate);
+        }
+    }
+
+    private Gender toGender() {
+        String value = required(gender, "gender");
+        return Arrays.stream(Gender.values())
+                .filter(candidate -> candidate.name().equals(value))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Invalid gender: " + gender));
+    }
+
+    private static String required(String value, String field) {
+        return Optional.ofNullable(value).orElseThrow(() -> new IllegalArgumentException("Missing " + field));
+    }
+}
