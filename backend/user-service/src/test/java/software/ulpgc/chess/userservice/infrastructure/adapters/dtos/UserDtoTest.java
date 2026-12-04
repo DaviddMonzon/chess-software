@@ -35,6 +35,16 @@ public class UserDtoTest {
     }
 
     @Test
+    void missingNameIsRejected() {
+        assertEquals("Missing name", messageOf(new UserDto("Judit_P", null, "1976-07-23", "Female", null)));
+    }
+
+    @Test
+    void missingGenderIsRejected() {
+        assertEquals("Missing gender", messageOf(new UserDto("Judit_P", "Judit", "1976-07-23", null, null)));
+    }
+
+    @Test
     void missingNicknameIsRejected() {
         assertEquals("Missing nickname", messageOf(new UserDto(null, "Judit", "1976-07-23", "Female", null)));
     }
