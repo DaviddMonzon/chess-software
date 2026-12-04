@@ -14,7 +14,7 @@ public record UserDto(String nickname, String name, String birthDate, String gen
     }
 
     public User toUser() {
-        return new User(required(nickname, "nickname"), required(name, "name"), toBirthDate(), toGender(), Optional.ofNullable(photoUrl));
+        return new User(required(nickname, "nickname"), required(name, "name"), toBirthDate(), toGender(), toPhotoUrl());
     }
 
     private LocalDate toBirthDate() {
@@ -31,6 +31,10 @@ public record UserDto(String nickname, String name, String birthDate, String gen
                 .filter(candidate -> candidate.name().equals(value))
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Invalid gender: " + gender));
+    }
+
+    private Optional<String> toPhotoUrl() {
+        return Optional.ofNullable(photoUrl).filter(url -> !url.isBlank());
     }
 
     private static String required(String value, String field) {

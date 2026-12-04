@@ -73,6 +73,22 @@ public class UserTest {
                 () -> new User("David_92", "David", LocalDate.now().plusDays(1), Gender.Male, Optional.empty()));
     }
 
+    @Test
+    void acceptsHttpAndHttpsPhotoUrls() {
+        assertDoesNotThrow(() -> userWithPhoto("https://example.com/david.png"));
+        assertDoesNotThrow(() -> userWithPhoto("http://example.com/david.png"));
+    }
+
+    @Test
+    void rejectsPhotoUrlThatIsNotHttp() {
+        assertThrows(IllegalArgumentException.class, () -> userWithPhoto("javascript:alert(1)"));
+        assertThrows(IllegalArgumentException.class, () -> userWithPhoto("C:\\fotos\\david.png"));
+    }
+
+    private static User userWithPhoto(String photoUrl) {
+        return new User("David_92", "David", BIRTH_DATE, Gender.Male, Optional.of(photoUrl));
+    }
+
     private static User userNamed(String nickname) {
         return new User(nickname, "David", BIRTH_DATE, Gender.Male, Optional.empty());
     }

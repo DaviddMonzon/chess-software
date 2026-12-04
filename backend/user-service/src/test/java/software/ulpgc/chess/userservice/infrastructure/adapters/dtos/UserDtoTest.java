@@ -30,6 +30,11 @@ public class UserDtoTest {
     }
 
     @Test
+    void blankPhotoBecomesEmpty() {
+        assertEquals(Optional.empty(), new UserDto("Judit_P", "Judit", "1976-07-23", "Female", " ").toUser().photoUrl());
+    }
+
+    @Test
     void missingNicknameIsRejected() {
         assertEquals("Missing nickname", messageOf(new UserDto(null, "Judit", "1976-07-23", "Female", null)));
     }
