@@ -8,6 +8,8 @@ import software.ulpgc.chess.authenticationservice.infrastructure.adapters.persis
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -45,6 +47,24 @@ public class LogInUseCaseTest {
     @Test
     void rejectsAWrongPassword() {
         assertThrows(InvalidCredentialsException.class, () -> logIn.execute("PatElCartero", "torre alfil peon!!"));
+    }
+
+    @Test
+    void passwordIsCaseSensitive() {
+        assertThrows(InvalidCredentialsException.class, () -> logIn.execute("PatElCartero", "Torre alfil caballo"));
+    }
+
+    @Test
+    void failedLogInStoresNoSession() {
+        List<Session> saved = new ArrayList<>();
+        LogInUseCase recordingLogIn = new LogInUseCase(accounts, new InMemorySessionStore() {
+            @Override
+            public void save(Session session) {
+                saved.add(session);
+            }
+        }, new FakePasswordHasher());
+        assertThrows(InvalidCredentialsException.class, () -> recordingLogIn.execute("PatElCartero", "torre alfil peon!!"));
+        assertTrue(saved.isEmpty());
     }
 
     @Test

@@ -34,6 +34,11 @@ public class PasswordTest {
     }
 
     @Test
+    void rejectsSixtyFiveEmojis() {
+        assertThrows(IllegalArgumentException.class, () -> new Password("😀".repeat(65)));
+    }
+
+    @Test
     void hidesItsValueWhenPrinted() {
         assertFalse(new Password("torre alfil caballo").toString().contains("torre"));
     }

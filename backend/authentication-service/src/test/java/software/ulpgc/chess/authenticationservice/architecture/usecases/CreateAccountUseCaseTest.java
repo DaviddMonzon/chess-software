@@ -7,6 +7,7 @@ import software.ulpgc.chess.authenticationservice.infrastructure.adapters.persis
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class CreateAccountUseCaseTest {
     private static final Password PASSWORD = new Password("torre alfil caballo");
@@ -46,5 +47,23 @@ public class CreateAccountUseCaseTest {
     void cannotReuseAnEmailWithDifferentCase() {
         createAccount.execute("PatElCartero", "pat@correos.es", PASSWORD);
         assertThrows(IllegalStateException.class, () -> createAccount.execute("Jess", "Pat@Correos.es", PASSWORD));
+    }
+
+    @Test
+    void rejectsAnInvalidEmail() {
+        assertThrows(IllegalArgumentException.class, () -> createAccount.execute("PatElCartero", "pat.correos.es", PASSWORD));
+    }
+
+    @Test
+    void unknownUserStoresNothing() {
+        assertThrows(IllegalArgumentException.class, () -> createAccount.execute("Nobody", "nobody@correos.es", PASSWORD));
+        assertTrue(store.loadByEmail("nobody@correos.es").isEmpty());
+    }
+
+    @Test
+    void reusedEmailDoesNotStoreTheSecondAccount() {
+        createAccount.execute("PatElCartero", "pat@correos.es", PASSWORD);
+        assertThrows(IllegalStateException.class, () -> createAccount.execute("Jess", "pat@correos.es", PASSWORD));
+        assertTrue(store.loadByNickname("Jess").isEmpty());
     }
 }
