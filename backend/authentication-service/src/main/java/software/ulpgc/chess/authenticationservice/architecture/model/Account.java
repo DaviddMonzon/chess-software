@@ -9,4 +9,9 @@ public record Account(String nickname, String email, String passwordHash) {
         if (!nickname.matches(NICKNAME_PATTERN)) throw new IllegalArgumentException("Invalid nickname: " + nickname);
         if (email.length() > MAX_EMAIL_LENGTH || !email.matches(EMAIL_PATTERN)) throw new IllegalArgumentException("Invalid email: " + email);
     }
+
+    @Override
+    public String toString() {
+        return "Account[nickname=" + nickname + ", email=" + email + ", passwordHash=****]";
+    }
 }
