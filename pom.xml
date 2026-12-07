@@ -6,13 +6,14 @@
 
     <groupId>software.ulpgc.chess</groupId>
     <artifactId>chess-software</artifactId>
-    <version>0.3.0</version>
+    <version>0.4.0</version>
     <packaging>pom</packaging>
 
     <modules>
         <module>backend/game-service</module>
         <module>backend/match-service</module>
         <module>backend/user-service</module>
+        <module>backend/authentication-service</module>
     </modules>
 
     <properties>
