@@ -12,12 +12,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class CreateAccountUseCaseTest {
     private static final Password PASSWORD = new Password("torre alfil caballo");
     private final InMemoryAccountStore store = new InMemoryAccountStore();
-    private final CreateAccountUseCase createAccount = new CreateAccountUseCase(store, new FakeUserGateway("PatElCartero", "Jess"), new FakePasswordHasher());
+    private final CreateAccountUseCase createAccount = new CreateAccountUseCase(store, new FakePasswordHasher());
 
     @Test
-    void createdAccountKeepsTheRegisteredNickname() {
-        createAccount.execute("patelcartero", "pat@correos.es", PASSWORD);
-        assertEquals("PatElCartero", store.loadByNickname("PatElCartero").map(Account::nickname).orElseThrow());
+    void createdAccountKeepsTheNicknameAsWritten() {
+        createAccount.execute("PatElCartero", "pat@correos.es", PASSWORD);
+        assertEquals("PatElCartero", store.loadByNickname("patelcartero").map(Account::nickname).orElseThrow());
     }
 
     @Test
@@ -27,20 +27,20 @@ public class CreateAccountUseCaseTest {
     }
 
     @Test
-    void cannotCreateAnAccountForAnUnknownUser() {
-        assertThrows(IllegalArgumentException.class, () -> createAccount.execute("Nobody", "nobody@correos.es", PASSWORD));
-    }
-
-    @Test
     void passwordCannotBeTheNickname() {
-        CreateAccountUseCase createLongNamedAccount = new CreateAccountUseCase(store, new FakeUserGateway("PatElCartero123"), new FakePasswordHasher());
-        assertThrows(IllegalArgumentException.class, () -> createLongNamedAccount.execute("PatElCartero123", "pat@correos.es", new Password("patelcartero123")));
+        assertThrows(IllegalArgumentException.class, () -> createAccount.execute("PatElCartero123", "pat@correos.es", new Password("patelcartero123")));
     }
 
     @Test
     void cannotCreateTwoAccountsForTheSameNickname() {
         createAccount.execute("PatElCartero", "pat@correos.es", PASSWORD);
         assertThrows(IllegalStateException.class, () -> createAccount.execute("PatElCartero", "other@correos.es", PASSWORD));
+    }
+
+    @Test
+    void cannotReuseANicknameWithDifferentCase() {
+        createAccount.execute("PatElCartero", "pat@correos.es", PASSWORD);
+        assertThrows(IllegalStateException.class, () -> createAccount.execute("PATELCARTERO", "other@correos.es", PASSWORD));
     }
 
     @Test
@@ -55,9 +55,9 @@ public class CreateAccountUseCaseTest {
     }
 
     @Test
-    void unknownUserStoresNothing() {
-        assertThrows(IllegalArgumentException.class, () -> createAccount.execute("Nobody", "nobody@correos.es", PASSWORD));
-        assertTrue(store.loadByEmail("nobody@correos.es").isEmpty());
+    void invalidEmailStoresNothing() {
+        assertThrows(IllegalArgumentException.class, () -> createAccount.execute("PatElCartero", "pat.correos.es", PASSWORD));
+        assertTrue(store.loadByNickname("PatElCartero").isEmpty());
     }
 
     @Test
