@@ -18,6 +18,6 @@ public class RetrieveSessionEndPoint implements Handler {
 
     @Override
     public void handle(Context context) {
-        context.contentType(APPLICATION_JSON).result(new Gson().toJson(Map.of("nickname", useCase.execute(BearerToken.of(context)).nickname())));
+        context.contentType(APPLICATION_JSON).result(new Gson().toJson(Map.of("nickname", useCase.execute(BearerToken.of(context.header("Authorization"))).nickname())));
     }
 }

@@ -1,17 +1,17 @@
 package software.ulpgc.chess.authenticationservice.infrastructure.adapters.endpoints;
 
-import io.javalin.http.Context;
 import software.ulpgc.chess.authenticationservice.architecture.usecases.InvalidSessionException;
 
 import java.util.Optional;
 
 public class BearerToken {
-    private static final String PREFIX = "Bearer ";
+    private static final String SCHEME = "Bearer ";
 
-    public static String of(Context context) {
-        return Optional.ofNullable(context.header("Authorization"))
-                .filter(header -> header.startsWith(PREFIX))
-                .map(header -> header.substring(PREFIX.length()))
+    public static String of(String authorization) {
+        return Optional.ofNullable(authorization)
+                .filter(header -> header.regionMatches(true, 0, SCHEME, 0, SCHEME.length()))
+                .map(header -> header.substring(SCHEME.length()))
+                .filter(token -> !token.isBlank())
                 .orElseThrow(InvalidSessionException::new);
     }
 }

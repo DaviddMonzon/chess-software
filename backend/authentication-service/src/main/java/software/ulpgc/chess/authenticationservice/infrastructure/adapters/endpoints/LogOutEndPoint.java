@@ -13,7 +13,7 @@ public class LogOutEndPoint implements Handler {
 
     @Override
     public void handle(Context context) {
-        useCase.execute(BearerToken.of(context));
+        useCase.execute(BearerToken.of(context.header("Authorization")));
         context.status(204);
     }
 }
