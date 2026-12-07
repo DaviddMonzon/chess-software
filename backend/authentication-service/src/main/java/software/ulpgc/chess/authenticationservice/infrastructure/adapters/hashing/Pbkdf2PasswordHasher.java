@@ -16,7 +16,7 @@ public class Pbkdf2PasswordHasher implements PasswordHasher {
     private static final int ITERATIONS = 600_000;
     private static final int SALT_BYTES = 16;
     private static final int HASH_BITS = 256;
-    private static final String HASH_PATTERN = "pbkdf2-sha256\\$\\d+\\$[A-Za-z0-9_-]+\\$[A-Za-z0-9_-]+";
+    private static final String HASH_PATTERN = SCHEME + "\\$\\d+\\$[A-Za-z0-9_-]+\\$[A-Za-z0-9_-]+";
     private static final String DECOY_HASH = SCHEME + "$" + ITERATIONS + "$" + "A".repeat(22) + "$" + "A".repeat(43);
     private static final SecureRandom RANDOM = new SecureRandom();
 
