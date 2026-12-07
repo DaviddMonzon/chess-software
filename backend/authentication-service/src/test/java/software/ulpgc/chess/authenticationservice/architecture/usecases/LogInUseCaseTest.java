@@ -74,6 +74,20 @@ public class LogInUseCaseTest {
     }
 
     @Test
+    void unknownLoginStillComparesThePassword() {
+        List<String> comparedHashes = new ArrayList<>();
+        LogInUseCase recordingLogIn = new LogInUseCase(accounts, sessions, new FakePasswordHasher() {
+            @Override
+            public boolean matches(String password, String passwordHash) {
+                comparedHashes.add(passwordHash);
+                return super.matches(password, passwordHash);
+            }
+        });
+        assertThrows(InvalidCredentialsException.class, () -> recordingLogIn.execute("Nobody", PASSWORD));
+        assertEquals(1, comparedHashes.size());
+    }
+
+    @Test
     void sessionLastsTwentyFourHours() {
         Instant expiresAt = logIn.execute("PatElCartero", PASSWORD).expiresAt();
         assertTrue(expiresAt.isAfter(Instant.now().plus(Duration.ofHours(23))));
