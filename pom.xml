@@ -14,6 +14,7 @@
         <module>backend/match-service</module>
         <module>backend/user-service</module>
         <module>backend/authentication-service</module>
+        <module>backend/player-service</module>
     </modules>
 
     <properties>
