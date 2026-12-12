@@ -14,7 +14,7 @@ public class RatingChange {
     }
 
     public int value() {
-        return (int) (Math.signum(unrounded()) * Math.round(Math.abs(unrounded())));
+        return (int) Math.round(unrounded());
     }
 
     private double unrounded() {
