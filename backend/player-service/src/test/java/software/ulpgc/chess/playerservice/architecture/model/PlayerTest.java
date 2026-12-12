@@ -37,6 +37,11 @@ public class PlayerTest {
     }
 
     @Test
+    void scoreOtherThanWinDrawOrLossIsRejected() {
+        assertThrows(IllegalArgumentException.class, () -> Player.of("Magnus", SkillLevel.Beginner).after(0.7, 10));
+    }
+
+    @Test
     void ratingBelowTheMinimumIsRejected() {
         assertThrows(IllegalArgumentException.class, () -> new Player("Magnus", 99, 400, 0, 0, 0));
     }

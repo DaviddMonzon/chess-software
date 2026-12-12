@@ -20,6 +20,7 @@ public record Player(String nickname, int rating, int peakRating, int wins, int 
     }
 
     public Player after(double score, int ratingChange) {
+        if (score != 1.0 && score != 0.5 && score != 0.0) throw new IllegalArgumentException("Invalid score: " + score);
         int newRating = Math.max(MIN_RATING, rating + ratingChange);
         return new Player(nickname, newRating, Math.max(peakRating, newRating), wins + countIf(score == 1.0), draws + countIf(score == 0.5), losses + countIf(score == 0.0));
     }
