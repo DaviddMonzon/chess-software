@@ -30,7 +30,26 @@ public class RecordResultUseCaseTest {
     }
 
     @Test
-    void unknownPlayerIsNotFound() {
+    void drawUpdatesAndStoresBothPlayers() {
+        recordResult.execute("Magnus", "Hikaru", GameResult.Draw);
+        assertEquals(Optional.of(new Player("Magnus", 800, 800, 0, 1, 0)), store.load("Magnus"));
+        assertEquals(Optional.of(new Player("Hikaru", 800, 800, 0, 1, 0)), store.load("Hikaru"));
+    }
+
+    @Test
+    void nicknamesKeepTheirRegisteredCase() {
+        recordResult.execute("magnus", "HIKARU", GameResult.BlackWins);
+        assertEquals("Magnus", store.load("Magnus").orElseThrow().nickname());
+        assertEquals("Hikaru", store.load("Hikaru").orElseThrow().nickname());
+    }
+
+    @Test
+    void unknownWhiteIsNotFound() {
+        assertThrows(PlayerNotFoundException.class, () -> recordResult.execute("Fabiano", "Hikaru", GameResult.Draw));
+    }
+
+    @Test
+    void unknownBlackIsNotFound() {
         assertThrows(PlayerNotFoundException.class, () -> recordResult.execute("Magnus", "Fabiano", GameResult.Draw));
     }
 
