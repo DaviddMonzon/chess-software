@@ -25,6 +25,15 @@ public class RatedGameTest {
     }
 
     @Test
+    void newPlayerGainsMoreThanAnExperiencedPlayerLoses() {
+        Player newcomer = new Player("Alireza", 1200, 1200, 0, 0, 0);
+        Player veteran = new Player("Levon", 1200, 1200, 10, 10, 10);
+        RatedGame game = new RatedGame(newcomer, veteran, GameResult.WhiteWins);
+        assertEquals(1220, game.updatedWhite().rating());
+        assertEquals(1190, game.updatedBlack().rating());
+    }
+
+    @Test
     void drawFavoursTheLowerRatedPlayer() {
         RatedGame game = new RatedGame(magnus, hikaru, GameResult.Draw);
         assertEquals(new Player("Magnus", 1190, 1200, 0, 1, 0), game.updatedWhite());
