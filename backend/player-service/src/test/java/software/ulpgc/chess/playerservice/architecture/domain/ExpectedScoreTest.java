@@ -31,6 +31,21 @@ public class ExpectedScoreTest {
         assertEquals(0.9825, new ExpectedScore(rated(2700), rated(2000)).value(), 1e-4);
     }
 
+    @Test
+    void differenceIsCappedJustBelowTwoThousandSixHundredFifty() {
+        assertEquals(0.9091, new ExpectedScore(rated(2649), rated(2000)).value(), 1e-4);
+    }
+
+    @Test
+    void differenceIsNotCappedAtTwoThousandSixHundredFifty() {
+        assertEquals(0.9768, new ExpectedScore(rated(2650), rated(2000)).value(), 1e-4);
+    }
+
+    @Test
+    void lowerRatedOpponentOfATopPlayerStillHasTheCap() {
+        assertEquals(0.0909, new ExpectedScore(rated(2000), rated(2700)).value(), 1e-4);
+    }
+
     private static Player rated(int rating) {
         return new Player("Magnus", rating, rating, 0, 0, 0);
     }
