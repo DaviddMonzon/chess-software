@@ -20,7 +20,7 @@ public class ResignMatchUseCase {
             Match match = store.load(id).orElseThrow(() -> new MatchNotFoundException(id));
             if (match.isAwaitingOpponent()) throw new AwaitingOpponentException();
             if (match.isFinished()) throw new GameOverException();
-            Color color = match.colorOf(player).orElseThrow(() -> new NotAPlayerException());
+            Color color = match.colorOf(player).orElseThrow(NotAPlayerException::new);
             String status = gateway.resign(match.gameId(), color);
             store.save(match.finishedWith(GameResult.resignationOf(color)));
             return status;

@@ -21,7 +21,7 @@ public class MakeMoveUseCase {
             Match match = store.load(id).orElseThrow(() -> new MatchNotFoundException(id));
             if (match.isAwaitingOpponent()) throw new AwaitingOpponentException();
             if (match.isFinished()) throw new GameOverException();
-            Color color = match.colorOf(player).orElseThrow(() -> new NotAPlayerException());
+            Color color = match.colorOf(player).orElseThrow(NotAPlayerException::new);
             if (color != gateway.turn(match.gameId())) throw new NotYourTurnException();
             String status = gateway.move(match.gameId(), move);
             GameResult.afterMove(status, color).ifPresent(result -> store.save(match.finishedWith(result)));
