@@ -16,14 +16,14 @@ public class SqliteGameStore implements GameStore, AutoCloseable {
     private static final String CREATE_TABLE = """
             CREATE TABLE IF NOT EXISTS games (
                 id TEXT PRIMARY KEY,
-                moves TEXT NOT NULL
+                game TEXT NOT NULL
             )
             """;
-    private static final String SELECT_BY_ID = "SELECT moves FROM games WHERE id = ?";
+    private static final String SELECT_BY_ID = "SELECT game FROM games WHERE id = ?";
     private static final String UPSERT = """
-            INSERT INTO games (id, moves)
+            INSERT INTO games (id, game)
             VALUES (?, ?)
-            ON CONFLICT(id) DO UPDATE SET moves = excluded.moves
+            ON CONFLICT(id) DO UPDATE SET game = excluded.game
             """;
 
     private final Connection connection;
@@ -45,7 +45,7 @@ public class SqliteGameStore implements GameStore, AutoCloseable {
         try (PreparedStatement statement = connection.prepareStatement(SELECT_BY_ID)) {
             statement.setString(1, id);
             try (ResultSet cursor = statement.executeQuery()) {
-                return cursor.next() ? Optional.of(serializer.deserialize(cursor.getString("moves"))) : Optional.empty();
+                return cursor.next() ? Optional.of(serializer.deserialize(cursor.getString("game"))) : Optional.empty();
             }
         } catch (SQLException e) {
             throw new RuntimeException("Could not load game " + id, e);

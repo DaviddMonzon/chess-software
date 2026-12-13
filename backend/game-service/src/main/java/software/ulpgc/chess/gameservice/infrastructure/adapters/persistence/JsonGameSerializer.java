@@ -1,23 +1,34 @@
 package software.ulpgc.chess.gameservice.infrastructure.adapters.persistence;
 
 import com.google.gson.Gson;
+import software.ulpgc.chess.gameservice.architecture.model.Color;
 import software.ulpgc.chess.gameservice.architecture.model.Game;
 import software.ulpgc.chess.gameservice.architecture.model.Move;
 import software.ulpgc.chess.gameservice.architecture.model.Piece;
 import software.ulpgc.chess.gameservice.architecture.model.Square;
 
-import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 
 public class JsonGameSerializer {
     private final Gson gson = new Gson();
 
     public String serialize(Game game) {
-        return gson.toJson(game.moves().stream().map(StoredMove::of).toList());
+        return gson.toJson(StoredGame.of(game));
     }
 
     public Game deserialize(String json) {
-        return new Game(Arrays.stream(gson.fromJson(json, StoredMove[].class)).map(StoredMove::toMove).toList());
+        return gson.fromJson(json, StoredGame.class).toGame();
+    }
+
+    private record StoredGame(List<StoredMove> moves, String resignedBy) {
+        static StoredGame of(Game game) {
+            return new StoredGame(game.moves().stream().map(StoredMove::of).toList(), game.resignedBy().map(Color::name).orElse(null));
+        }
+
+        Game toGame() {
+            return new Game(moves.stream().map(StoredMove::toMove).toList(), Optional.ofNullable(resignedBy).map(Color::valueOf));
+        }
     }
 
     private record StoredMove(String from, String to, String promotion) {
