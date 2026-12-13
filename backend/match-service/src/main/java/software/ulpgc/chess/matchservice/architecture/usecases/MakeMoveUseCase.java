@@ -16,14 +16,16 @@ public class MakeMoveUseCase {
         this.gateway = gateway;
     }
 
-    public synchronized String execute(String id, String player, Move move) {
-        Match match = store.load(id).orElseThrow(() -> new MatchNotFoundException(id));
-        if (match.isAwaitingOpponent()) throw new AwaitingOpponentException(id);
-        if (match.isFinished()) throw new GameOverException(id);
-        Color color = match.colorOf(player).orElseThrow(() -> new NotAPlayerException(player));
-        if (color != gateway.turn(match.gameId())) throw new NotYourTurnException(player);
-        String status = gateway.move(match.gameId(), move);
-        GameResult.afterMove(status, color).ifPresent(result -> store.save(match.finishedWith(result)));
-        return status;
+    public String execute(String id, String player, Move move) {
+        synchronized (store) {
+            Match match = store.load(id).orElseThrow(() -> new MatchNotFoundException(id));
+            if (match.isAwaitingOpponent()) throw new AwaitingOpponentException();
+            if (match.isFinished()) throw new GameOverException();
+            Color color = match.colorOf(player).orElseThrow(() -> new NotAPlayerException());
+            if (color != gateway.turn(match.gameId())) throw new NotYourTurnException();
+            String status = gateway.move(match.gameId(), move);
+            GameResult.afterMove(status, color).ifPresent(result -> store.save(match.finishedWith(result)));
+            return status;
+        }
     }
 }

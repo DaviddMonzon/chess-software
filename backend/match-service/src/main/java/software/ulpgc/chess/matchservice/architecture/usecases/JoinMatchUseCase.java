@@ -10,9 +10,11 @@ public class JoinMatchUseCase {
         this.store = store;
     }
 
-    public synchronized void execute(String id, String black) {
-        Match match = store.load(id).orElseThrow(() -> new MatchNotFoundException(id));
-        if (!match.isAwaitingOpponent()) throw new MatchFullException(id);
-        store.save(match.joinedBy(black));
+    public void execute(String id, String black) {
+        synchronized (store) {
+            Match match = store.load(id).orElseThrow(() -> new MatchNotFoundException(id));
+            if (!match.isAwaitingOpponent()) throw new MatchFullException();
+            store.save(match.joinedBy(black));
+        }
     }
 }

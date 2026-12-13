@@ -71,7 +71,7 @@ public class HttpGameGateway implements GameGateway {
 
     private String checked(HttpResponse<String> response) {
         if (response.statusCode() == 400) throw new IllegalArgumentException(field("error", response.body()));
-        if (response.statusCode() == 409) throw new GameOverException(field("error", response.body()));
+        if (response.statusCode() == 409) throw new GameOverException();
         if (response.statusCode() >= 300) throw unavailable(new IOException("Game service answered " + response.statusCode()));
         return response.body();
     }

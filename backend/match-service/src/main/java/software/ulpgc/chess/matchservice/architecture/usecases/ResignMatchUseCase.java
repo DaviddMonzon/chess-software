@@ -15,13 +15,15 @@ public class ResignMatchUseCase {
         this.gateway = gateway;
     }
 
-    public synchronized String execute(String id, String player) {
-        Match match = store.load(id).orElseThrow(() -> new MatchNotFoundException(id));
-        if (match.isAwaitingOpponent()) throw new AwaitingOpponentException(id);
-        if (match.isFinished()) throw new GameOverException(id);
-        Color color = match.colorOf(player).orElseThrow(() -> new NotAPlayerException(player));
-        String status = gateway.resign(match.gameId(), color);
-        store.save(match.finishedWith(GameResult.resignationOf(color)));
-        return status;
+    public String execute(String id, String player) {
+        synchronized (store) {
+            Match match = store.load(id).orElseThrow(() -> new MatchNotFoundException(id));
+            if (match.isAwaitingOpponent()) throw new AwaitingOpponentException();
+            if (match.isFinished()) throw new GameOverException();
+            Color color = match.colorOf(player).orElseThrow(() -> new NotAPlayerException());
+            String status = gateway.resign(match.gameId(), color);
+            store.save(match.finishedWith(GameResult.resignationOf(color)));
+            return status;
+        }
     }
 }
