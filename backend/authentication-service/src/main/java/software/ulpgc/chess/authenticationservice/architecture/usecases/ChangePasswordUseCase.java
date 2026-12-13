@@ -19,10 +19,12 @@ public class ChangePasswordUseCase {
         this.confirmation = new PasswordConfirmation(accounts, sessions, hasher);
     }
 
-    public synchronized void execute(String token, String currentPassword, Password newPassword) {
-        Account account = confirmation.accountOf(token, currentPassword);
-        if (newPassword.value().equalsIgnoreCase(account.nickname())) throw new IllegalArgumentException("Password must not be the nickname");
-        accounts.update(account.withPasswordHash(hasher.hash(newPassword)));
-        sessions.deleteByNickname(account.nickname());
+    public void execute(String token, String currentPassword, Password newPassword) {
+        synchronized (accounts) {
+            Account account = confirmation.accountOf(token, currentPassword);
+            if (newPassword.value().equalsIgnoreCase(account.nickname())) throw new IllegalArgumentException("Password must not be the nickname");
+            accounts.update(account.withPasswordHash(hasher.hash(newPassword)));
+            sessions.deleteByNickname(account.nickname());
+        }
     }
 }

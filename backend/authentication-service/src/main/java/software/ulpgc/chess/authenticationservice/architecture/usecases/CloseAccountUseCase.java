@@ -16,9 +16,11 @@ public class CloseAccountUseCase {
         this.confirmation = new PasswordConfirmation(accounts, sessions, hasher);
     }
 
-    public synchronized void execute(String token, String password) {
-        Account account = confirmation.accountOf(token, password);
-        accounts.update(account.close());
-        sessions.deleteByNickname(account.nickname());
+    public void execute(String token, String password) {
+        synchronized (accounts) {
+            Account account = confirmation.accountOf(token, password);
+            accounts.update(account.close());
+            sessions.deleteByNickname(account.nickname());
+        }
     }
 }

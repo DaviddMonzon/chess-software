@@ -14,11 +14,13 @@ public class ChangeEmailUseCase {
         this.confirmation = new PasswordConfirmation(accounts, sessions, hasher);
     }
 
-    public synchronized Account execute(String token, String password, String email) {
-        Account updated = confirmation.accountOf(token, password).withEmail(email);
-        if (isUsedByAnotherAccount(updated)) throw new EmailAlreadyInUseException(email);
-        accounts.update(updated);
-        return updated;
+    public Account execute(String token, String password, String email) {
+        synchronized (accounts) {
+            Account updated = confirmation.accountOf(token, password).withEmail(email);
+            if (isUsedByAnotherAccount(updated)) throw new EmailAlreadyInUseException(email);
+            accounts.update(updated);
+            return updated;
+        }
     }
 
     private boolean isUsedByAnotherAccount(Account account) {
