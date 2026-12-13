@@ -34,19 +34,25 @@ public class CreateAccountUseCaseTest {
     @Test
     void cannotCreateTwoAccountsForTheSameNickname() {
         createAccount.execute("PatElCartero", "pat@correos.es", PASSWORD);
-        assertThrows(IllegalStateException.class, () -> createAccount.execute("PatElCartero", "other@correos.es", PASSWORD));
+        assertThrows(AccountAlreadyExistsException.class, () -> createAccount.execute("PatElCartero", "other@correos.es", PASSWORD));
     }
 
     @Test
     void cannotReuseANicknameWithDifferentCase() {
         createAccount.execute("PatElCartero", "pat@correos.es", PASSWORD);
-        assertThrows(IllegalStateException.class, () -> createAccount.execute("PATELCARTERO", "other@correos.es", PASSWORD));
+        assertThrows(AccountAlreadyExistsException.class, () -> createAccount.execute("PATELCARTERO", "other@correos.es", PASSWORD));
     }
 
     @Test
     void cannotReuseAnEmailWithDifferentCase() {
         createAccount.execute("PatElCartero", "pat@correos.es", PASSWORD);
-        assertThrows(IllegalStateException.class, () -> createAccount.execute("Jess", "Pat@Correos.es", PASSWORD));
+        assertThrows(EmailAlreadyInUseException.class, () -> createAccount.execute("Jess", "Pat@Correos.es", PASSWORD));
+    }
+
+    @Test
+    void closedAccountKeepsItsNicknameReserved() {
+        store.save(Account.of("PatElCartero", "pat@correos.es", "fake:x").close());
+        assertThrows(AccountAlreadyExistsException.class, () -> createAccount.execute("PatElCartero", "other@correos.es", PASSWORD));
     }
 
     @Test
@@ -63,7 +69,7 @@ public class CreateAccountUseCaseTest {
     @Test
     void reusedEmailDoesNotStoreTheSecondAccount() {
         createAccount.execute("PatElCartero", "pat@correos.es", PASSWORD);
-        assertThrows(IllegalStateException.class, () -> createAccount.execute("Jess", "pat@correos.es", PASSWORD));
+        assertThrows(EmailAlreadyInUseException.class, () -> createAccount.execute("Jess", "pat@correos.es", PASSWORD));
         assertTrue(store.loadByNickname("Jess").isEmpty());
     }
 }

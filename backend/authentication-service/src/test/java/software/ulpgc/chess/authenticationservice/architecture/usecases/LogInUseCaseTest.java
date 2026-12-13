@@ -24,7 +24,7 @@ public class LogInUseCaseTest {
     private final LogInUseCase logIn = new LogInUseCase(accounts, sessions, new FakePasswordHasher());
 
     LogInUseCaseTest() {
-        accounts.save(new Account("PatElCartero", "pat@correos.es", "fake:" + PASSWORD));
+        accounts.save(Account.of("PatElCartero", "pat@correos.es", "fake:" + PASSWORD));
     }
 
     @Test
@@ -85,6 +85,12 @@ public class LogInUseCaseTest {
         });
         assertThrows(InvalidCredentialsException.class, () -> recordingLogIn.execute("Nobody", PASSWORD));
         assertEquals(1, comparedHashes.size());
+    }
+
+    @Test
+    void closedAccountCannotLogIn() {
+        accounts.update(accounts.loadByNickname("PatElCartero").orElseThrow().close());
+        assertThrows(InvalidCredentialsException.class, () -> logIn.execute("PatElCartero", PASSWORD));
     }
 
     @Test

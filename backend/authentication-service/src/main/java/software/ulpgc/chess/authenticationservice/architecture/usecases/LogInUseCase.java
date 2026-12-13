@@ -29,10 +29,14 @@ public class LogInUseCase {
 
     public Session execute(String login, String password) {
         Optional<Account> account = accountOf(login);
-        if (!hasher.matches(password, account.map(Account::passwordHash).orElse(UNKNOWN_ACCOUNT_HASH))) throw new InvalidCredentialsException();
+        if (!hasher.matches(password, account.map(Account::passwordHash).orElse(UNKNOWN_ACCOUNT_HASH)) || isClosed(account)) throw new InvalidCredentialsException();
         Session session = new Session(newToken(), account.orElseThrow().nickname(), Instant.now().plus(SESSION_DURATION));
         sessions.save(session);
         return session;
+    }
+
+    private static boolean isClosed(Optional<Account> account) {
+        return account.filter(Account::closed).isPresent();
     }
 
     private Optional<Account> accountOf(String login) {

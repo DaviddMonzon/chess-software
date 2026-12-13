@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class AccountTest {
@@ -89,14 +90,39 @@ public class AccountTest {
 
     @Test
     void toStringHidesThePasswordHash() {
-        assertEquals("Account[nickname=David_92, email=david@gmail.com, passwordHash=****]", accountWith("david@gmail.com").toString());
+        assertEquals("Account[nickname=David_92, email=david@gmail.com, passwordHash=****, closed=false]", accountWith("david@gmail.com").toString());
+    }
+
+    @Test
+    void newAccountIsOpen() {
+        assertFalse(accountWith("david@gmail.com").closed());
+    }
+
+    @Test
+    void closeKeepsTheOtherFields() {
+        assertEquals(new Account("David_92", "david@gmail.com", "pbkdf2-sha256$600000$salt$hash", true), accountWith("david@gmail.com").close());
+    }
+
+    @Test
+    void withPasswordHashChangesOnlyTheHash() {
+        assertEquals(Account.of("David_92", "david@gmail.com", "new-hash"), accountWith("david@gmail.com").withPasswordHash("new-hash"));
+    }
+
+    @Test
+    void withEmailChangesOnlyTheEmail() {
+        assertEquals(accountWith("other@gmail.com"), accountWith("david@gmail.com").withEmail("other@gmail.com"));
+    }
+
+    @Test
+    void withEmailRejectsAnInvalidEmail() {
+        assertThrows(IllegalArgumentException.class, () -> accountWith("david@gmail.com").withEmail("david.gmail.com"));
     }
 
     private static Account accountNamed(String nickname) {
-        return new Account(nickname, "david@gmail.com", "pbkdf2-sha256$600000$salt$hash");
+        return Account.of(nickname, "david@gmail.com", "pbkdf2-sha256$600000$salt$hash");
     }
 
     private static Account accountWith(String email) {
-        return new Account("David_92", email, "pbkdf2-sha256$600000$salt$hash");
+        return Account.of("David_92", email, "pbkdf2-sha256$600000$salt$hash");
     }
 }

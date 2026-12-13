@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class SqliteAccountStoreTest {
-    private final Account pat = new Account("PatElCartero", "pat@correos.es", "pbkdf2-sha256$600000$salt$hash");
+    private final Account pat = Account.of("PatElCartero", "pat@correos.es", "pbkdf2-sha256$600000$salt$hash");
 
     @TempDir
     File folder;
@@ -45,7 +45,7 @@ public class SqliteAccountStoreTest {
     void databaseRejectsANicknameAlreadyInUse() throws SQLException {
         try (SqliteAccountStore store = store()) {
             store.save(pat);
-            assertThrows(RuntimeException.class, () -> store.save(new Account("PATELCARTERO", "other@correos.es", "pbkdf2-sha256$600000$salt$hash")));
+            assertThrows(RuntimeException.class, () -> store.save(Account.of("PATELCARTERO", "other@correos.es", "pbkdf2-sha256$600000$salt$hash")));
         }
     }
 
@@ -53,8 +53,19 @@ public class SqliteAccountStoreTest {
     void rejectedAccountDoesNotReplaceTheSavedOne() throws SQLException {
         try (SqliteAccountStore store = store()) {
             store.save(pat);
-            assertThrows(RuntimeException.class, () -> store.save(new Account("Jess", "pat@correos.es", "pbkdf2-sha256$600000$salt$hash")));
+            assertThrows(RuntimeException.class, () -> store.save(Account.of("Jess", "pat@correos.es", "pbkdf2-sha256$600000$salt$hash")));
             assertEquals(Optional.of(pat), store.loadByEmail("pat@correos.es"));
+        }
+    }
+
+    @Test
+    void updateChangesEmailPasswordAndClosure() throws SQLException {
+        try (SqliteAccountStore store = store()) {
+            store.save(pat);
+            Account updated = pat.withEmail("new@correos.es").withPasswordHash("new-hash").close();
+            store.update(updated);
+            assertEquals(Optional.of(updated), store.loadByNickname("PatElCartero"));
+            assertEquals(Optional.empty(), store.loadByEmail("pat@correos.es"));
         }
     }
 

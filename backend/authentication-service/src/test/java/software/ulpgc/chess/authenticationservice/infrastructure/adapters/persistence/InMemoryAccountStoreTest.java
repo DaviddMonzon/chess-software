@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class InMemoryAccountStoreTest {
-    private final Account account = new Account("PatElCartero", "pat@correos.es", "pbkdf2-sha256$600000$salt$hash");
+    private final Account account = Account.of("PatElCartero", "pat@correos.es", "pbkdf2-sha256$600000$salt$hash");
     private final InMemoryAccountStore store = new InMemoryAccountStore();
 
     @Test
@@ -34,6 +34,14 @@ public class InMemoryAccountStoreTest {
     void loadByEmailIgnoresCase() {
         store.save(account);
         assertEquals(Optional.of(account), store.loadByEmail("Pat@Correos.ES"));
+    }
+
+    @Test
+    void updateReplacesTheAccount() {
+        store.save(account);
+        store.update(account.withEmail("new@correos.es").close());
+        assertEquals(Optional.of(account.withEmail("new@correos.es").close()), store.loadByNickname("PatElCartero"));
+        assertTrue(store.loadByEmail("pat@correos.es").isEmpty());
     }
 
     @Test
