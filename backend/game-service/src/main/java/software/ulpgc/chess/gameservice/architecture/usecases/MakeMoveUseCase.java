@@ -18,12 +18,14 @@ public class MakeMoveUseCase {
         this.store = store;
     }
 
-    public synchronized GameStatus execute(String id, Move move) {
-        Game game = store.load(id).orElseThrow(() -> new GameNotFoundException(id));
-        if (new GameProgress(game).isOver()) throw new GameOverException(id);
-        Position position = new GameReplay(game).current();
-        if (!new MoveValidator(position).isLegal(move)) throw new IllegalMoveException();
-        store.save(id, game.with(move));
-        return new GameStatusDetector(new NextPosition(position).after(move)).status();
+    public GameStatus execute(String id, Move move) {
+        synchronized (store) {
+            Game game = store.load(id).orElseThrow(() -> new GameNotFoundException(id));
+            if (new GameProgress(game).isOver()) throw new GameOverException(id);
+            Position position = new GameReplay(game).current();
+            if (!new MoveValidator(position).isLegal(move)) throw new IllegalMoveException();
+            store.save(id, game.with(move));
+            return new GameStatusDetector(new NextPosition(position).after(move)).status();
+        }
     }
 }

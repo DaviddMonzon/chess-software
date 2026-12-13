@@ -13,10 +13,12 @@ public class ResignGameUseCase {
         this.store = store;
     }
 
-    public synchronized GameStatus execute(String id, Color color) {
-        Game game = store.load(id).orElseThrow(() -> new GameNotFoundException(id));
-        if (new GameProgress(game).isOver()) throw new GameOverException(id);
-        store.save(id, game.resign(color));
-        return GameStatus.resignationOf(color);
+    public GameStatus execute(String id, Color color) {
+        synchronized (store) {
+            Game game = store.load(id).orElseThrow(() -> new GameNotFoundException(id));
+            if (new GameProgress(game).isOver()) throw new GameOverException(id);
+            store.save(id, game.resign(color));
+            return GameStatus.resignationOf(color);
+        }
     }
 }
