@@ -25,13 +25,17 @@ import static io.javalin.http.ContentType.APPLICATION_JSON;
 public class Main {
     static void main() throws SQLException {
         PlayerStore store = new SqlitePlayerStore(new File("players.db"));
-        Javalin.create(config -> init(config, store)).start(8084);
+        Javalin.create(config -> init(config, store)).start(port());
+    }
+
+    private static int port() {
+        return Integer.parseInt(System.getenv().getOrDefault("PORT", "8084"));
     }
 
     private static void init(JavalinConfig config, PlayerStore store) {
-        config.routes.post("/players", new CreatePlayerEndPoint(new CreatePlayerUseCase(store)));
-        config.routes.get("/players/{nickname}", new RetrievePlayerEndPoint(new RetrievePlayerUseCase(store)));
-        config.routes.post("/results", new RecordResultEndPoint(new RecordResultUseCase(store)));
+        config.routes.post("/v1/players", new CreatePlayerEndPoint(new CreatePlayerUseCase(store)));
+        config.routes.get("/v1/players/{nickname}", new RetrievePlayerEndPoint(new RetrievePlayerUseCase(store)));
+        config.routes.post("/v1/results", new RecordResultEndPoint(new RecordResultUseCase(store)));
         config.routes.exception(IllegalArgumentException.class, (exception, context) -> error(context, 400, exception.getMessage()));
         config.routes.exception(JsonParseException.class, (exception, context) -> error(context, 400, "Invalid JSON"));
         config.routes.exception(PlayerNotFoundException.class, (exception, context) -> error(context, 404, exception.getMessage()));
