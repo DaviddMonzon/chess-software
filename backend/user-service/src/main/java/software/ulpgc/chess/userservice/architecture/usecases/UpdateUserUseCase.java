@@ -10,10 +10,12 @@ public class UpdateUserUseCase {
         this.store = store;
     }
 
-    public synchronized User execute(User user) {
-        User updated = withStoredNickname(user, store.load(user.nickname()).orElseThrow(() -> new UserNotFoundException(user.nickname())));
-        store.save(updated);
-        return updated;
+    public User execute(User user) {
+        synchronized (store) {
+            User updated = withStoredNickname(user, store.load(user.nickname()).orElseThrow(() -> new UserNotFoundException(user.nickname())));
+            store.save(updated);
+            return updated;
+        }
     }
 
     private static User withStoredNickname(User user, User stored) {

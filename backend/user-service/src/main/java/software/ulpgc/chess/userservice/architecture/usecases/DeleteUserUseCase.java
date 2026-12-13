@@ -10,6 +10,8 @@ public class DeleteUserUseCase {
     }
 
     public void execute(String nickname) {
-        store.delete(store.load(nickname).orElseThrow(() -> new UserNotFoundException(nickname)).nickname());
+        synchronized (store) {
+            store.delete(store.load(nickname).orElseThrow(() -> new UserNotFoundException(nickname)).nickname());
+        }
     }
 }
