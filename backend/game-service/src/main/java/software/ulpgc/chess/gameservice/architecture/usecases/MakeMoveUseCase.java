@@ -1,5 +1,6 @@
 package software.ulpgc.chess.gameservice.architecture.usecases;
 
+import software.ulpgc.chess.gameservice.architecture.domain.GameProgress;
 import software.ulpgc.chess.gameservice.architecture.domain.GameReplay;
 import software.ulpgc.chess.gameservice.architecture.domain.GameStatusDetector;
 import software.ulpgc.chess.gameservice.architecture.domain.MoveValidator;
@@ -19,8 +20,9 @@ public class MakeMoveUseCase {
 
     public synchronized GameStatus execute(String id, Move move) {
         Game game = store.load(id).orElseThrow(() -> new GameNotFoundException(id));
+        if (new GameProgress(game).isOver()) throw new GameOverException(id);
         Position position = new GameReplay(game).current();
-        if (!new MoveValidator(position).isLegal(move)) throw new IllegalArgumentException("Illegal move");
+        if (!new MoveValidator(position).isLegal(move)) throw new IllegalMoveException();
         store.save(id, game.with(move));
         return new GameStatusDetector(new NextPosition(position).after(move)).status();
     }

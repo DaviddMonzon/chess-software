@@ -9,6 +9,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static software.ulpgc.chess.gameservice.architecture.model.Color.Black;
 import static software.ulpgc.chess.gameservice.architecture.model.GameStatus.Checkmate;
 import static software.ulpgc.chess.gameservice.architecture.model.GameStatus.Ongoing;
 
@@ -30,7 +31,7 @@ public class MakeMoveUseCaseTest {
 
     @Test
     void illegalMoveIsRejectedAndNotStored() {
-        assertThrows(IllegalArgumentException.class, () -> makeMove.execute(id, Move.of("e2", "e5")));
+        assertThrows(IllegalMoveException.class, () -> makeMove.execute(id, Move.of("e2", "e5")));
         assertEquals(Optional.of(Game.initial()), store.load(id));
     }
 
@@ -45,5 +46,20 @@ public class MakeMoveUseCaseTest {
         makeMove.execute(id, Move.of("e7", "e5"));
         makeMove.execute(id, Move.of("g2", "g4"));
         assertEquals(Checkmate, makeMove.execute(id, Move.of("d8", "h4")));
+    }
+
+    @Test
+    void moveInAResignedGameIsRejected() {
+        new ResignGameUseCase(store).execute(id, Black);
+        assertThrows(GameOverException.class, () -> makeMove.execute(id, Move.of("e2", "e4")));
+    }
+
+    @Test
+    void moveAfterCheckmateIsRejected() {
+        makeMove.execute(id, Move.of("f2", "f3"));
+        makeMove.execute(id, Move.of("e7", "e5"));
+        makeMove.execute(id, Move.of("g2", "g4"));
+        makeMove.execute(id, Move.of("d8", "h4"));
+        assertThrows(GameOverException.class, () -> makeMove.execute(id, Move.of("e2", "e4")));
     }
 }
