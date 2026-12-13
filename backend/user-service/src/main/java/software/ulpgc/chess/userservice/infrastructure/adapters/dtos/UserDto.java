@@ -13,6 +13,10 @@ public record UserDto(String nickname, String name, String birthDate, String gen
         return new UserDto(user.nickname(), user.name(), user.birthDate().toString(), user.gender().name(), user.photoUrl().orElse(null));
     }
 
+    public UserDto withNickname(String nickname) {
+        return new UserDto(nickname, name, birthDate, gender, photoUrl);
+    }
+
     public User toUser() {
         return new User(required(nickname, "nickname"), required(name, "name"), toBirthDate(), toGender(), toPhotoUrl());
     }

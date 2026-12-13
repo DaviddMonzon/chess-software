@@ -25,6 +25,11 @@ public class UserDtoTest {
     }
 
     @Test
+    void withNicknameReplacesOnlyTheNickname() {
+        assertEquals(new UserDto("Judit_P", "Judit", "1976-07-23", "Female", null), new UserDto("Other", "Judit", "1976-07-23", "Female", null).withNickname("Judit_P"));
+    }
+
+    @Test
     void missingPhotoBecomesEmpty() {
         assertEquals(Optional.empty(), new UserDto("Judit_P", "Judit", "1976-07-23", "Female", null).toUser().photoUrl());
     }
