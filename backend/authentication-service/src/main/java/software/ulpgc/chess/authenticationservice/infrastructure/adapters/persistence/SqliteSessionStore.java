@@ -24,6 +24,7 @@ public class SqliteSessionStore implements SessionStore, AutoCloseable {
     private static final String SELECT_BY_TOKEN = "SELECT token, nickname, expires_at FROM sessions WHERE token = ?";
     private static final String INSERT_OR_REPLACE = "INSERT OR REPLACE INTO sessions (token, nickname, expires_at) VALUES (?, ?, ?)";
     private static final String DELETE_BY_TOKEN = "DELETE FROM sessions WHERE token = ?";
+    private static final String DELETE_BY_NICKNAME = "DELETE FROM sessions WHERE nickname = ? COLLATE NOCASE";
 
     private final Connection connection;
 
@@ -68,11 +69,20 @@ public class SqliteSessionStore implements SessionStore, AutoCloseable {
 
     @Override
     public void delete(String token) {
-        try (PreparedStatement statement = connection.prepareStatement(DELETE_BY_TOKEN)) {
-            statement.setString(1, token);
+        deleteBy(DELETE_BY_TOKEN, token);
+    }
+
+    @Override
+    public void deleteByNickname(String nickname) {
+        deleteBy(DELETE_BY_NICKNAME, nickname);
+    }
+
+    private void deleteBy(String query, String value) {
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setString(1, value);
             statement.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Could not delete session", e);
+            throw new RuntimeException("Could not delete sessions", e);
         }
     }
 

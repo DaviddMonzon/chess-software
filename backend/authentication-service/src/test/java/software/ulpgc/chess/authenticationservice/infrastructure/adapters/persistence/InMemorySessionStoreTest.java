@@ -31,6 +31,17 @@ public class InMemorySessionStoreTest {
     }
 
     @Test
+    void deletesAllSessionsOfANicknameIgnoringCase() {
+        store.save(session);
+        store.save(new Session("def456", "PatElCartero", Instant.parse("2027-01-12T10:00:00Z")));
+        store.save(new Session("ghi789", "Jess", Instant.parse("2027-01-12T10:00:00Z")));
+        store.deleteByNickname("patelcartero");
+        assertTrue(store.load("abc123").isEmpty());
+        assertTrue(store.load("def456").isEmpty());
+        assertTrue(store.load("ghi789").isPresent());
+    }
+
+    @Test
     void deletesASession() {
         store.save(session);
         store.delete("abc123");

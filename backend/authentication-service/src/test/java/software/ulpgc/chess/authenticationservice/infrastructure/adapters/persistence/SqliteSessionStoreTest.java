@@ -50,6 +50,19 @@ public class SqliteSessionStoreTest {
     }
 
     @Test
+    void deletesAllSessionsOfANicknameIgnoringCase() throws SQLException {
+        try (SqliteSessionStore store = store()) {
+            store.save(session);
+            store.save(new Session("def456", "PatElCartero", Instant.parse("2027-01-12T10:00:00Z")));
+            store.save(new Session("ghi789", "Jess", Instant.parse("2027-01-12T10:00:00Z")));
+            store.deleteByNickname("patelcartero");
+            assertEquals(Optional.empty(), store.load("abc123"));
+            assertEquals(Optional.empty(), store.load("def456"));
+            assertEquals("Jess", store.load("ghi789").orElseThrow().nickname());
+        }
+    }
+
+    @Test
     void savedSessionSurvivesReopeningTheDatabase() throws SQLException {
         try (SqliteSessionStore store = store()) {
             store.save(session);
