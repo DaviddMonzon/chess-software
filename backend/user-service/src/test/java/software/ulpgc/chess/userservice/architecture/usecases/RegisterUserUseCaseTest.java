@@ -25,13 +25,13 @@ public class RegisterUserUseCaseTest {
     @Test
     void cannotRegisterATakenNickname() {
         registerUser.execute(userNamed("PatElCartero"));
-        assertThrows(IllegalStateException.class, () -> registerUser.execute(userNamed("PatElCartero")));
+        assertThrows(UserAlreadyExistsException.class, () -> registerUser.execute(userNamed("PatElCartero")));
     }
 
     @Test
     void cannotRegisterATakenNicknameWithDifferentCase() {
         registerUser.execute(userNamed("PatElCartero"));
-        assertThrows(IllegalStateException.class, () -> registerUser.execute(userNamed("patelcartero")));
+        assertThrows(UserAlreadyExistsException.class, () -> registerUser.execute(userNamed("patelcartero")));
     }
 
     private static User userNamed(String nickname) {
