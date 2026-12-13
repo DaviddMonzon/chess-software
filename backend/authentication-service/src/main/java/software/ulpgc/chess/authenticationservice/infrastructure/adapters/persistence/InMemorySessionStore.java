@@ -24,4 +24,9 @@ public class InMemorySessionStore implements SessionStore {
     public void delete(String token) {
         sessions.remove(token);
     }
+
+    @Override
+    public void deleteByNickname(String nickname) {
+        sessions.values().removeIf(session -> session.nickname().equalsIgnoreCase(nickname));
+    }
 }

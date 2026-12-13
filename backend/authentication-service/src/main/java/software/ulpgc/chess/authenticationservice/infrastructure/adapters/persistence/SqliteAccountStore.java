@@ -17,12 +17,14 @@ public class SqliteAccountStore implements AccountStore, AutoCloseable {
             CREATE TABLE IF NOT EXISTS accounts (
                 nickname TEXT PRIMARY KEY COLLATE NOCASE,
                 email TEXT NOT NULL UNIQUE COLLATE NOCASE,
-                password_hash TEXT NOT NULL
+                password_hash TEXT NOT NULL,
+                closed INTEGER NOT NULL
             )
             """;
-    private static final String SELECT_BY_NICKNAME = "SELECT nickname, email, password_hash FROM accounts WHERE nickname = ?";
-    private static final String SELECT_BY_EMAIL = "SELECT nickname, email, password_hash FROM accounts WHERE email = ?";
-    private static final String INSERT = "INSERT INTO accounts (nickname, email, password_hash) VALUES (?, ?, ?)";
+    private static final String SELECT_BY_NICKNAME = "SELECT nickname, email, password_hash, closed FROM accounts WHERE nickname = ?";
+    private static final String SELECT_BY_EMAIL = "SELECT nickname, email, password_hash, closed FROM accounts WHERE email = ?";
+    private static final String INSERT = "INSERT INTO accounts (email, password_hash, closed, nickname) VALUES (?, ?, ?, ?)";
+    private static final String UPDATE = "UPDATE accounts SET email = ?, password_hash = ?, closed = ? WHERE nickname = ?";
 
     private final Connection connection;
 
@@ -59,15 +61,25 @@ public class SqliteAccountStore implements AccountStore, AutoCloseable {
     }
 
     private Account accountFrom(ResultSet cursor) throws SQLException {
-        return new Account(cursor.getString("nickname"), cursor.getString("email"), cursor.getString("password_hash"));
+        return new Account(cursor.getString("nickname"), cursor.getString("email"), cursor.getString("password_hash"), cursor.getBoolean("closed"));
     }
 
     @Override
     public void save(Account account) {
-        try (PreparedStatement statement = connection.prepareStatement(INSERT)) {
-            statement.setString(1, account.nickname());
-            statement.setString(2, account.email());
-            statement.setString(3, account.passwordHash());
+        write(INSERT, account);
+    }
+
+    @Override
+    public void update(Account account) {
+        write(UPDATE, account);
+    }
+
+    private void write(String query, Account account) {
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setString(1, account.email());
+            statement.setString(2, account.passwordHash());
+            statement.setBoolean(3, account.closed());
+            statement.setString(4, account.nickname());
             statement.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException("Could not save account " + account.nickname(), e);

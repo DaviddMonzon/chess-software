@@ -10,8 +10,10 @@ public class RegisterUserUseCase {
         this.store = store;
     }
 
-    public synchronized void execute(User user) {
-        if (store.load(user.nickname()).isPresent()) throw new IllegalStateException("Nickname already taken: " + user.nickname());
-        store.save(user);
+    public void execute(User user) {
+        synchronized (store) {
+            if (store.load(user.nickname()).isPresent()) throw new UserAlreadyExistsException(user.nickname());
+            store.save(user);
+        }
     }
 }

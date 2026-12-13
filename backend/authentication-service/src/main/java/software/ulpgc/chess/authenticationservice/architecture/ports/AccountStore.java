@@ -10,4 +10,6 @@ public interface AccountStore {
     Optional<Account> loadByEmail(String email);
 
     void save(Account account);
+
+    void update(Account account);
 }

@@ -10,4 +10,6 @@ public interface SessionStore {
     void save(Session session);
 
     void delete(String token);
+
+    void deleteByNickname(String nickname);
 }

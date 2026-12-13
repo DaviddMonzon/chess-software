@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import software.ulpgc.chess.matchservice.architecture.model.Color;
 import software.ulpgc.chess.matchservice.architecture.model.Move;
 import software.ulpgc.chess.matchservice.architecture.ports.GameGateway;
+import software.ulpgc.chess.matchservice.architecture.usecases.GameOverException;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -13,6 +14,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.Map;
 
 public class HttpGameGateway implements GameGateway {
     private static final Duration TIMEOUT = Duration.ofSeconds(5);
@@ -26,17 +28,22 @@ public class HttpGameGateway implements GameGateway {
 
     @Override
     public String create() {
-        return field("id", send(post("/games", "")));
+        return field("id", send(post("/v1/games", "")));
     }
 
     @Override
     public Color turn(String gameId) {
-        return Color.valueOf(field("turn", send(get("/games/" + gameId))));
+        return Color.valueOf(field("turn", send(get("/v1/games/" + gameId))));
     }
 
     @Override
     public String move(String gameId, Move move) {
-        return field("status", send(post("/games/" + gameId + "/moves", bodyOf(move))));
+        return field("status", send(post("/v1/games/" + gameId + "/moves", bodyOf(move))));
+    }
+
+    @Override
+    public String resign(String gameId, Color color) {
+        return field("status", send(post("/v1/games/" + gameId + "/resignation", new Gson().toJson(Map.of("color", color.name())))));
     }
 
     private HttpRequest get(String path) {
@@ -64,6 +71,7 @@ public class HttpGameGateway implements GameGateway {
 
     private String checked(HttpResponse<String> response) {
         if (response.statusCode() == 400) throw new IllegalArgumentException(field("error", response.body()));
+        if (response.statusCode() == 409) throw new GameOverException();
         if (response.statusCode() >= 300) throw unavailable(new IOException("Game service answered " + response.statusCode()));
         return response.body();
     }

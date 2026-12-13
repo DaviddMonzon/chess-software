@@ -9,4 +9,6 @@ public interface GameGateway {
     Color turn(String gameId);
 
     String move(String gameId, Move move);
+
+    String resign(String gameId, Color color);
 }

@@ -23,7 +23,7 @@ public class JoinMatchUseCaseTest {
     @Test
     void cannotJoinAMatchThatAlreadyHasAnOpponent() {
         joinMatch.execute(id, "bob");
-        assertThrows(IllegalStateException.class, () -> joinMatch.execute(id, "carol"));
+        assertThrows(MatchFullException.class, () -> joinMatch.execute(id, "carol"));
     }
 
     @Test

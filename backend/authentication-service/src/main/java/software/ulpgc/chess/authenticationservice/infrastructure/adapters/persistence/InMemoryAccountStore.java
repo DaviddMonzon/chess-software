@@ -28,6 +28,11 @@ public class InMemoryAccountStore implements AccountStore {
         accounts.put(keyOf(account.nickname()), account);
     }
 
+    @Override
+    public void update(Account account) {
+        save(account);
+    }
+
     private static String keyOf(String nickname) {
         return nickname.toLowerCase(Locale.ROOT);
     }

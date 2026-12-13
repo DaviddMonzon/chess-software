@@ -11,10 +11,12 @@ public class CreatePlayerUseCase {
         this.store = store;
     }
 
-    public synchronized Player execute(String nickname, SkillLevel level) {
-        Player player = Player.of(nickname, level);
-        if (store.load(nickname).isPresent()) throw new PlayerAlreadyExistsException(nickname);
-        store.save(player);
-        return player;
+    public Player execute(String nickname, SkillLevel level) {
+        synchronized (store) {
+            Player player = Player.of(nickname, level);
+            if (store.load(nickname).isPresent()) throw new PlayerAlreadyExistsException(nickname);
+            store.save(player);
+            return player;
+        }
     }
 }

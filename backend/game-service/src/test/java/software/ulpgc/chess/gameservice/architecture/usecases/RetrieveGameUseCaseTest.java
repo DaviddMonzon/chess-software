@@ -15,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static software.ulpgc.chess.gameservice.architecture.model.Color.Black;
 import static software.ulpgc.chess.gameservice.architecture.model.Color.White;
 import static software.ulpgc.chess.gameservice.architecture.model.GameStatus.Checkmate;
+import static software.ulpgc.chess.gameservice.architecture.model.GameStatus.WhiteResigned;
 import static software.ulpgc.chess.gameservice.architecture.model.GameStatus.Ongoing;
 import static software.ulpgc.chess.gameservice.architecture.model.Piece.WhitePawn;
 
@@ -55,5 +56,11 @@ public class RetrieveGameUseCaseTest {
     @Test
     void unknownGameIsRejected() {
         assertThrows(GameNotFoundException.class, () -> retrieveGame.execute("unknown"));
+    }
+
+    @Test
+    void overviewShowsTheResignation() {
+        new ResignGameUseCase(store).execute(id, White);
+        assertEquals(WhiteResigned, retrieveGame.execute(id).status());
     }
 }

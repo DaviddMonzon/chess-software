@@ -14,10 +14,12 @@ public class CreateAccountUseCase {
         this.hasher = hasher;
     }
 
-    public synchronized void execute(String nickname, String email, Password password) {
-        if (password.value().equalsIgnoreCase(nickname)) throw new IllegalArgumentException("Password must not be the nickname");
-        if (accounts.loadByNickname(nickname).isPresent()) throw new IllegalStateException("Nickname already in use: " + nickname);
-        if (accounts.loadByEmail(email).isPresent()) throw new IllegalStateException("Email already in use: " + email);
-        accounts.save(new Account(nickname, email, hasher.hash(password)));
+    public void execute(String nickname, String email, Password password) {
+        synchronized (accounts) {
+            if (password.value().equalsIgnoreCase(nickname)) throw new IllegalArgumentException("Password must not be the nickname");
+            if (accounts.loadByNickname(nickname).isPresent()) throw new AccountAlreadyExistsException(nickname);
+            if (accounts.loadByEmail(email).isPresent()) throw new EmailAlreadyInUseException(email);
+            accounts.save(Account.of(nickname, email, hasher.hash(password)));
+        }
     }
 }

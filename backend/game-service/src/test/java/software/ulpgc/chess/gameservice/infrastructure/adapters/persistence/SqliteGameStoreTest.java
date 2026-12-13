@@ -10,6 +10,7 @@ import java.sql.SQLException;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static software.ulpgc.chess.gameservice.architecture.model.Color.Black;
 import static software.ulpgc.chess.gameservice.architecture.model.Piece.WhiteQueen;
 
 public class SqliteGameStoreTest {
@@ -49,6 +50,14 @@ public class SqliteGameStoreTest {
         }
         try (SqliteGameStore store = store()) {
             assertEquals(Optional.of(game), store.load("id"));
+        }
+    }
+
+    @Test
+    void resignedGameIsLoadedWithItsResignation() throws SQLException {
+        try (SqliteGameStore store = store()) {
+            store.save("id", game.resign(Black));
+            assertEquals(Optional.of(game.resign(Black)), store.load("id"));
         }
     }
 
