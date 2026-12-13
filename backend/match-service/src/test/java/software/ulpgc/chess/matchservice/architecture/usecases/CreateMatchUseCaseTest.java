@@ -18,7 +18,7 @@ public class CreateMatchUseCaseTest {
     @Test
     void createdMatchIsStoredWithCreatorAsWhiteAndAwaitingOpponent() {
         String id = createMatch.execute("alice");
-        assertEquals(Optional.of(new Match(id, "g1", "alice", Optional.empty(), LocalDate.now())), store.load(id));
+        assertEquals(Optional.of(Match.of(id, "g1", "alice", LocalDate.now())), store.load(id));
     }
 
     @Test

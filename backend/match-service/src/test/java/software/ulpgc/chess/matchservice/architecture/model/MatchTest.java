@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class MatchTest {
-    private final Match match = new Match("m1", "g1", "alice", Optional.empty(), LocalDate.of(2026, 12, 3));
+    private final Match match = Match.of("m1", "g1", "alice", LocalDate.of(2026, 12, 3));
 
     @Test
     void newMatchIsAwaitingOpponent() {
@@ -42,6 +42,21 @@ public class MatchTest {
     @Test
     void cannotJoinYourOwnMatch() {
         assertThrows(IllegalArgumentException.class, () -> match.joinedBy("alice"));
+    }
+
+    @Test
+    void newMatchIsNotFinished() {
+        assertFalse(match.isFinished());
+    }
+
+    @Test
+    void finishedWithStoresTheResult() {
+        assertEquals(Optional.of(GameResult.Draw), match.joinedBy("bob").finishedWith(GameResult.Draw).result());
+    }
+
+    @Test
+    void matchWithAResultIsFinished() {
+        assertTrue(match.joinedBy("bob").finishedWith(GameResult.WhiteWins).isFinished());
     }
 
     @Test
