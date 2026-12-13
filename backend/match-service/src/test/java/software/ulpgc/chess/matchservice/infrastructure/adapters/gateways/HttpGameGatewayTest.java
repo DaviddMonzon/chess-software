@@ -6,6 +6,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.matchservice.architecture.model.Color;
 import software.ulpgc.chess.matchservice.architecture.model.Move;
+import software.ulpgc.chess.matchservice.architecture.usecases.GameOverException;
 
 import java.io.UncheckedIOException;
 import java.util.Optional;
@@ -15,9 +16,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class HttpGameGatewayTest {
     private final Javalin gameService = Javalin.create(config -> {
-        config.routes.post("/games", context -> context.status(201).result("{\"id\":\"g1\"}"));
-        config.routes.get("/games/g1", context -> context.result("{\"turn\":\"Black\"}"));
-        config.routes.post("/games/g1/moves", HttpGameGatewayTest::answerMove);
+        config.routes.post("/v1/games", context -> context.status(201).result("{\"id\":\"g1\"}"));
+        config.routes.get("/v1/games/g1", context -> context.result("{\"turn\":\"Black\"}"));
+        config.routes.post("/v1/games/g1/moves", HttpGameGatewayTest::answerMove);
+        config.routes.post("/v1/games/g1/resignation", context -> context.result("{\"status\":\"BlackResigned\"}"));
+        config.routes.post("/v1/games/over/moves", context -> context.status(409).result("{\"error\":\"Game is over\"}"));
     }).start(0);
     private final HttpGameGateway gateway = new HttpGameGateway("http://localhost:" + gameService.port());
 
@@ -51,6 +54,16 @@ public class HttpGameGatewayTest {
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
                 () -> gateway.move("g1", new Move("e2", "e5", Optional.empty())));
         assertEquals("Illegal move", exception.getMessage());
+    }
+
+    @Test
+    void resignationReturnsTheStatus() {
+        assertEquals("BlackResigned", gateway.resign("g1", Color.Black));
+    }
+
+    @Test
+    void finishedGameIsReportedAsOver() {
+        assertThrows(GameOverException.class, () -> gateway.move("over", new Move("e2", "e4", Optional.empty())));
     }
 
     @Test

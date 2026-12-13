@@ -1,5 +1,6 @@
 package software.ulpgc.chess.matchservice.architecture.usecases;
 
+import software.ulpgc.chess.matchservice.architecture.model.Match;
 import software.ulpgc.chess.matchservice.architecture.ports.MatchStore;
 
 public class JoinMatchUseCase {
@@ -10,6 +11,8 @@ public class JoinMatchUseCase {
     }
 
     public synchronized void execute(String id, String black) {
-        store.save(store.load(id).orElseThrow(() -> new MatchNotFoundException(id)).joinedBy(black));
+        Match match = store.load(id).orElseThrow(() -> new MatchNotFoundException(id));
+        if (!match.isAwaitingOpponent()) throw new MatchFullException(id);
+        store.save(match.joinedBy(black));
     }
 }
