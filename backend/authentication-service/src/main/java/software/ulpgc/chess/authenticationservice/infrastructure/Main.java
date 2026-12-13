@@ -8,12 +8,21 @@ import io.javalin.http.Context;
 import software.ulpgc.chess.authenticationservice.architecture.ports.AccountStore;
 import software.ulpgc.chess.authenticationservice.architecture.ports.PasswordHasher;
 import software.ulpgc.chess.authenticationservice.architecture.ports.SessionStore;
+import software.ulpgc.chess.authenticationservice.architecture.usecases.AccountAlreadyExistsException;
+import software.ulpgc.chess.authenticationservice.architecture.usecases.ChangeEmailUseCase;
+import software.ulpgc.chess.authenticationservice.architecture.usecases.ChangePasswordUseCase;
+import software.ulpgc.chess.authenticationservice.architecture.usecases.CloseAccountUseCase;
 import software.ulpgc.chess.authenticationservice.architecture.usecases.CreateAccountUseCase;
+import software.ulpgc.chess.authenticationservice.architecture.usecases.EmailAlreadyInUseException;
+import software.ulpgc.chess.authenticationservice.architecture.usecases.IncorrectPasswordException;
 import software.ulpgc.chess.authenticationservice.architecture.usecases.InvalidCredentialsException;
 import software.ulpgc.chess.authenticationservice.architecture.usecases.InvalidSessionException;
 import software.ulpgc.chess.authenticationservice.architecture.usecases.LogInUseCase;
 import software.ulpgc.chess.authenticationservice.architecture.usecases.LogOutUseCase;
 import software.ulpgc.chess.authenticationservice.architecture.usecases.RetrieveSessionUseCase;
+import software.ulpgc.chess.authenticationservice.infrastructure.adapters.endpoints.ChangeEmailEndPoint;
+import software.ulpgc.chess.authenticationservice.infrastructure.adapters.endpoints.ChangePasswordEndPoint;
+import software.ulpgc.chess.authenticationservice.infrastructure.adapters.endpoints.CloseAccountEndPoint;
 import software.ulpgc.chess.authenticationservice.infrastructure.adapters.endpoints.CreateAccountEndPoint;
 import software.ulpgc.chess.authenticationservice.infrastructure.adapters.endpoints.LogInEndPoint;
 import software.ulpgc.chess.authenticationservice.infrastructure.adapters.endpoints.LogOutEndPoint;
@@ -33,19 +42,32 @@ public class Main {
         File database = new File("authentication.db");
         AccountStore accounts = new SqliteAccountStore(database);
         SessionStore sessions = new SqliteSessionStore(database);
-        Javalin.create(config -> init(config, accounts, sessions, new Pbkdf2PasswordHasher())).start(8083);
+        Javalin.create(config -> init(config, accounts, sessions, new Pbkdf2PasswordHasher())).start(port());
+    }
+
+    private static int port() {
+        return Integer.parseInt(System.getenv().getOrDefault("PORT", "8083"));
     }
 
     private static void init(JavalinConfig config, AccountStore accounts, SessionStore sessions, PasswordHasher hasher) {
-        config.routes.post("/accounts", new CreateAccountEndPoint(new CreateAccountUseCase(accounts, hasher)));
-        config.routes.post("/sessions", new LogInEndPoint(new LogInUseCase(accounts, sessions, hasher)));
-        config.routes.get("/sessions/current", new RetrieveSessionEndPoint(new RetrieveSessionUseCase(sessions)));
-        config.routes.delete("/sessions/current", new LogOutEndPoint(new LogOutUseCase(sessions)));
+        config.routes.post("/v1/accounts", new CreateAccountEndPoint(new CreateAccountUseCase(accounts, hasher)));
+        config.routes.put("/v1/accounts/current/password", new ChangePasswordEndPoint(new ChangePasswordUseCase(accounts, sessions, hasher)));
+        config.routes.put("/v1/accounts/current/email", new ChangeEmailEndPoint(new ChangeEmailUseCase(accounts, sessions, hasher)));
+        config.routes.post("/v1/accounts/current/closure", new CloseAccountEndPoint(new CloseAccountUseCase(accounts, sessions, hasher)));
+        config.routes.post("/v1/sessions", new LogInEndPoint(new LogInUseCase(accounts, sessions, hasher)));
+        config.routes.get("/v1/sessions/current", new RetrieveSessionEndPoint(new RetrieveSessionUseCase(sessions)));
+        config.routes.delete("/v1/sessions/current", new LogOutEndPoint(new LogOutUseCase(sessions)));
+        handleErrors(config);
+    }
+
+    private static void handleErrors(JavalinConfig config) {
         config.routes.exception(IllegalArgumentException.class, (exception, context) -> error(context, 400, exception.getMessage()));
         config.routes.exception(JsonParseException.class, (exception, context) -> error(context, 400, "Invalid JSON"));
         config.routes.exception(InvalidCredentialsException.class, (exception, context) -> error(context, 401, exception.getMessage()));
         config.routes.exception(InvalidSessionException.class, (exception, context) -> error(context, 401, exception.getMessage()));
-        config.routes.exception(IllegalStateException.class, (exception, context) -> error(context, 409, exception.getMessage()));
+        config.routes.exception(IncorrectPasswordException.class, (exception, context) -> error(context, 403, exception.getMessage()));
+        config.routes.exception(AccountAlreadyExistsException.class, (exception, context) -> error(context, 409, exception.getMessage()));
+        config.routes.exception(EmailAlreadyInUseException.class, (exception, context) -> error(context, 409, exception.getMessage()));
     }
 
     private static void error(Context context, int status, String message) {
