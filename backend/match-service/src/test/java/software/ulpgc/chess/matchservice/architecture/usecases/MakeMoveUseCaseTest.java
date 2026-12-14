@@ -64,7 +64,7 @@ public class MakeMoveUseCaseTest {
         bobJoins();
         makeMoveWith(new FakeGameGateway(Color.White, "Checkmate")).execute(id, "alice", move);
         assertEquals(Optional.of(GameResult.WhiteWins), store.load(id).orElseThrow().result());
-        assertEquals(List.of("alice bob WhiteWins"), players.recorded());
+        assertEquals(List.of(id + " alice bob WhiteWins"), players.recorded());
     }
 
     @Test
@@ -84,7 +84,7 @@ public class MakeMoveUseCaseTest {
         players.setAvailable(true);
         assertThrows(GameOverException.class, () -> mate.execute(id, "bob", move));
         assertEquals(Optional.of(GameResult.WhiteWins), store.load(id).orElseThrow().result());
-        assertEquals(List.of("alice bob WhiteWins"), players.recorded());
+        assertEquals(List.of(id + " alice bob WhiteWins"), players.recorded());
     }
 
     @Test

@@ -25,7 +25,7 @@ public class MatchCompletionTest {
     void finishedGameStoresTheResultAndRecordsIt() {
         completion.completeIfOver(match, new GameOverview(Color.Black, "Checkmate", 4));
         assertEquals(Optional.of(GameResult.WhiteWins), store.load("m1").orElseThrow().result());
-        assertEquals(List.of("alice bob WhiteWins"), players.recorded());
+        assertEquals(List.of("m1 alice bob WhiteWins"), players.recorded());
     }
 
     @Test

@@ -31,7 +31,7 @@ public class ResignMatchUseCaseTest {
         bobJoins();
         resignMatch.execute(id, "alice");
         assertEquals(Optional.of(GameResult.BlackWins), store.load(id).orElseThrow().result());
-        assertEquals(List.of("alice bob BlackWins"), players.recorded());
+        assertEquals(List.of(id + " alice bob BlackWins"), players.recorded());
     }
 
     @Test

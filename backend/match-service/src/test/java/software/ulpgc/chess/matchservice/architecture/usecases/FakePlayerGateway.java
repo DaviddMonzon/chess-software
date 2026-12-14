@@ -22,7 +22,7 @@ public class FakePlayerGateway implements PlayerGateway {
     @Override
     public void record(String matchId, String white, String black, GameResult result) {
         if (!available) throw new UncheckedIOException("Player service unavailable", new IOException());
-        recorded.add(white + " " + black + " " + result);
+        recorded.add(matchId + " " + white + " " + black + " " + result);
     }
 
     public void setAvailable(boolean available) {
