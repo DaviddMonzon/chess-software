@@ -1,12 +1,13 @@
 package software.ulpgc.chess.matchservice.architecture.ports;
 
 import software.ulpgc.chess.matchservice.architecture.model.Color;
+import software.ulpgc.chess.matchservice.architecture.model.GameOverview;
 import software.ulpgc.chess.matchservice.architecture.model.Move;
 
 public interface GameGateway {
     String create();
 
-    Color turn(String gameId);
+    GameOverview overview(String gameId);
 
     String move(String gameId, Move move);
 
