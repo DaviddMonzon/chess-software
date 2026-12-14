@@ -11,8 +11,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class JoinMatchUseCaseTest {
     private final InMemoryMatchStore store = new InMemoryMatchStore();
-    private final String id = new CreateMatchUseCase(store, new FakeGameGateway(Color.White)).execute("alice");
-    private final JoinMatchUseCase joinMatch = new JoinMatchUseCase(store);
+    private final FakePlayerGateway players = new FakePlayerGateway();
+    private final String id = new CreateMatchUseCase(store, new FakeGameGateway(Color.White), players).execute("alice");
+    private final JoinMatchUseCase joinMatch = new JoinMatchUseCase(store, players);
 
     @Test
     void joinedPlayerIsStoredAsBlack() {
@@ -24,6 +25,11 @@ public class JoinMatchUseCaseTest {
     void cannotJoinAMatchThatAlreadyHasAnOpponent() {
         joinMatch.execute(id, "bob");
         assertThrows(MatchFullException.class, () -> joinMatch.execute(id, "carol"));
+    }
+
+    @Test
+    void unknownPlayerCannotJoin() {
+        assertThrows(PlayerNotFoundException.class, () -> joinMatch.execute(id, "mallory"));
     }
 
     @Test
