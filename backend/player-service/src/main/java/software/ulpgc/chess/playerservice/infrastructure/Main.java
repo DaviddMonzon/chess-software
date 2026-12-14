@@ -10,6 +10,7 @@ import software.ulpgc.chess.playerservice.architecture.usecases.CreatePlayerUseC
 import software.ulpgc.chess.playerservice.architecture.usecases.PlayerAlreadyExistsException;
 import software.ulpgc.chess.playerservice.architecture.usecases.PlayerNotFoundException;
 import software.ulpgc.chess.playerservice.architecture.usecases.RecordResultUseCase;
+import software.ulpgc.chess.playerservice.architecture.usecases.ResultAlreadyRecordedException;
 import software.ulpgc.chess.playerservice.architecture.usecases.RetrievePlayerUseCase;
 import software.ulpgc.chess.playerservice.infrastructure.adapters.endpoints.CreatePlayerEndPoint;
 import software.ulpgc.chess.playerservice.infrastructure.adapters.endpoints.RecordResultEndPoint;
@@ -40,6 +41,7 @@ public class Main {
         config.routes.exception(JsonParseException.class, (exception, context) -> error(context, 400, "Invalid JSON"));
         config.routes.exception(PlayerNotFoundException.class, (exception, context) -> error(context, 404, exception.getMessage()));
         config.routes.exception(PlayerAlreadyExistsException.class, (exception, context) -> error(context, 409, exception.getMessage()));
+        config.routes.exception(ResultAlreadyRecordedException.class, (exception, context) -> error(context, 409, exception.getMessage()));
     }
 
     private static void error(Context context, int status, String message) {
