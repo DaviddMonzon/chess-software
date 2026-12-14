@@ -13,6 +13,8 @@ import software.ulpgc.chess.gameservice.architecture.usecases.IllegalMoveExcepti
 import software.ulpgc.chess.gameservice.architecture.usecases.MakeMoveUseCase;
 import software.ulpgc.chess.gameservice.architecture.usecases.ResignGameUseCase;
 import software.ulpgc.chess.gameservice.architecture.usecases.RetrieveGameUseCase;
+import software.ulpgc.chess.gameservice.infrastructure.adapters.endpoints.InternalEndPoint;
+import software.ulpgc.chess.gameservice.infrastructure.adapters.endpoints.InvalidServiceKeyException;
 import software.ulpgc.chess.gameservice.infrastructure.adapters.endpoints.CreateGameEndPoint;
 import software.ulpgc.chess.gameservice.infrastructure.adapters.endpoints.MakeMoveEndPoint;
 import software.ulpgc.chess.gameservice.infrastructure.adapters.endpoints.ResignGameEndPoint;
@@ -28,19 +30,20 @@ import static io.javalin.http.ContentType.APPLICATION_JSON;
 public class Main {
     static void main() throws SQLException {
         GameStore store = new SqliteGameStore(new File("games.db"));
-        Javalin.create(config -> init(config, store)).start(port());
+        Javalin.create(config -> init(config, store, setting("SERVICE_KEY", "local-service-key"))).start(Integer.parseInt(setting("PORT", "8080")));
     }
 
-    private static int port() {
-        return Integer.parseInt(System.getenv().getOrDefault("PORT", "8080"));
+    private static String setting(String name, String defaultValue) {
+        return System.getenv().getOrDefault(name, defaultValue);
     }
 
-    private static void init(JavalinConfig config, GameStore store) {
-        config.routes.post("/v1/games", new CreateGameEndPoint(new CreateGameUseCase(store)));
+    private static void init(JavalinConfig config, GameStore store, String serviceKey) {
+        config.routes.post("/v1/games", new InternalEndPoint(serviceKey, new CreateGameEndPoint(new CreateGameUseCase(store))));
         config.routes.get("/v1/games/{id}", new RetrieveGameEndPoint(new RetrieveGameUseCase(store)));
-        config.routes.post("/v1/games/{id}/moves", new MakeMoveEndPoint(new MakeMoveUseCase(store)));
-        config.routes.post("/v1/games/{id}/resignation", new ResignGameEndPoint(new ResignGameUseCase(store)));
+        config.routes.post("/v1/games/{id}/moves", new InternalEndPoint(serviceKey, new MakeMoveEndPoint(new MakeMoveUseCase(store))));
+        config.routes.post("/v1/games/{id}/resignation", new InternalEndPoint(serviceKey, new ResignGameEndPoint(new ResignGameUseCase(store))));
         config.routes.exception(IllegalArgumentException.class, (exception, context) -> error(context, 400, exception.getMessage()));
+        config.routes.exception(InvalidServiceKeyException.class, (exception, context) -> error(context, 401, exception.getMessage()));
         config.routes.exception(JsonParseException.class, (exception, context) -> error(context, 400, "Invalid JSON"));
         config.routes.exception(IllegalMoveException.class, (exception, context) -> error(context, 400, "Illegal move"));
         config.routes.exception(GameNotFoundException.class, (exception, context) -> error(context, 404, "Game not found"));
