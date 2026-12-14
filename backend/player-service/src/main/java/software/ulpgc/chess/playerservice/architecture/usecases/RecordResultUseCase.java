@@ -12,12 +12,12 @@ public class RecordResultUseCase {
         this.store = store;
     }
 
-    public RatedGame execute(String white, String black, GameResult result) {
+    public RatedGame execute(String matchId, String white, String black, GameResult result) {
         synchronized (store) {
             if (white.equalsIgnoreCase(black)) throw new IllegalArgumentException("A player cannot play against themselves: " + white);
+            if (store.isRecorded(matchId)) throw new ResultAlreadyRecordedException(matchId);
             RatedGame game = new RatedGame(playerNamed(white), playerNamed(black), result);
-            store.save(game.updatedWhite());
-            store.save(game.updatedBlack());
+            store.record(matchId, game.updatedWhite(), game.updatedBlack());
             return game;
         }
     }
