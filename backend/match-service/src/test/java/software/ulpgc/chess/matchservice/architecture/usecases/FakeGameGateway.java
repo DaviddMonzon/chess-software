@@ -1,12 +1,15 @@
 package software.ulpgc.chess.matchservice.architecture.usecases;
 
 import software.ulpgc.chess.matchservice.architecture.model.Color;
+import software.ulpgc.chess.matchservice.architecture.model.GameOverview;
 import software.ulpgc.chess.matchservice.architecture.model.Move;
 import software.ulpgc.chess.matchservice.architecture.ports.GameGateway;
 
 public class FakeGameGateway implements GameGateway {
-    private final Color turn;
     private final String moveStatus;
+    private Color turn;
+    private String status = "Ongoing";
+    private int moveCount;
     private String movedGameId;
     private Move movedMove;
     private Color resignedColor;
@@ -16,8 +19,13 @@ public class FakeGameGateway implements GameGateway {
     }
 
     public FakeGameGateway(Color turn, String moveStatus) {
+        this(turn, moveStatus, 1);
+    }
+
+    public FakeGameGateway(Color turn, String moveStatus, int moveCount) {
         this.turn = turn;
         this.moveStatus = moveStatus;
+        this.moveCount = moveCount;
     }
 
     @Override
@@ -26,21 +34,25 @@ public class FakeGameGateway implements GameGateway {
     }
 
     @Override
-    public Color turn(String gameId) {
-        return turn;
+    public GameOverview overview(String gameId) {
+        return new GameOverview(turn, status, moveCount);
     }
 
     @Override
     public String move(String gameId, Move move) {
         this.movedGameId = gameId;
         this.movedMove = move;
+        this.turn = turn == Color.White ? Color.Black : Color.White;
+        this.status = moveStatus;
+        this.moveCount++;
         return moveStatus;
     }
 
     @Override
     public String resign(String gameId, Color color) {
         this.resignedColor = color;
-        return color + "Resigned";
+        this.status = color + "Resigned";
+        return status;
     }
 
     public String movedGameId() {
