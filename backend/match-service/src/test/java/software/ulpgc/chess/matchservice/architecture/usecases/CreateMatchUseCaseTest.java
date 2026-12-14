@@ -10,10 +10,11 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class CreateMatchUseCaseTest {
     private final InMemoryMatchStore store = new InMemoryMatchStore();
-    private final CreateMatchUseCase createMatch = new CreateMatchUseCase(store, new FakeGameGateway(Color.White));
+    private final CreateMatchUseCase createMatch = new CreateMatchUseCase(store, new FakeGameGateway(Color.White), new FakePlayerGateway());
 
     @Test
     void createdMatchIsStoredWithCreatorAsWhiteAndAwaitingOpponent() {
@@ -24,5 +25,10 @@ public class CreateMatchUseCaseTest {
     @Test
     void eachCreatedMatchHasItsOwnId() {
         assertNotEquals(createMatch.execute("alice"), createMatch.execute("alice"));
+    }
+
+    @Test
+    void unknownPlayerCannotCreateAMatch() {
+        assertThrows(PlayerNotFoundException.class, () -> createMatch.execute("mallory"));
     }
 }
