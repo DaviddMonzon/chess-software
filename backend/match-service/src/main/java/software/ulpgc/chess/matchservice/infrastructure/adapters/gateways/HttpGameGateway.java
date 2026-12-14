@@ -19,11 +19,14 @@ import java.util.Map;
 
 public class HttpGameGateway implements GameGateway {
     private static final Duration TIMEOUT = Duration.ofSeconds(5);
+    private static final String SERVICE_KEY_HEADER = "Service-Key";
     private final String url;
+    private final String serviceKey;
     private final HttpClient client;
 
-    public HttpGameGateway(String url) {
+    public HttpGameGateway(String url, String serviceKey) {
         this.url = url;
+        this.serviceKey = serviceKey;
         this.client = HttpClient.newHttpClient();
     }
 
@@ -49,11 +52,11 @@ public class HttpGameGateway implements GameGateway {
     }
 
     private HttpRequest get(String path) {
-        return HttpRequest.newBuilder(URI.create(url + path)).timeout(TIMEOUT).GET().build();
+        return HttpRequest.newBuilder(URI.create(url + path)).timeout(TIMEOUT).header(SERVICE_KEY_HEADER, serviceKey).GET().build();
     }
 
     private HttpRequest post(String path, String body) {
-        return HttpRequest.newBuilder(URI.create(url + path)).timeout(TIMEOUT).POST(HttpRequest.BodyPublishers.ofString(body)).build();
+        return HttpRequest.newBuilder(URI.create(url + path)).timeout(TIMEOUT).header(SERVICE_KEY_HEADER, serviceKey).POST(HttpRequest.BodyPublishers.ofString(body)).build();
     }
 
     private String bodyOf(Move move) {
