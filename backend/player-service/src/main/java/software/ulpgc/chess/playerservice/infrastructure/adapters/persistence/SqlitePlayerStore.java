@@ -13,7 +13,7 @@ import java.sql.Statement;
 import java.util.Optional;
 
 public class SqlitePlayerStore implements PlayerStore, AutoCloseable {
-    private static final String CREATE_TABLE = """
+    private static final String CREATE_PLAYERS_TABLE = """
             CREATE TABLE IF NOT EXISTS players (
                 nickname TEXT PRIMARY KEY COLLATE NOCASE,
                 rating INTEGER NOT NULL,
@@ -23,19 +23,23 @@ public class SqlitePlayerStore implements PlayerStore, AutoCloseable {
                 losses INTEGER NOT NULL
             )
             """;
+    private static final String CREATE_RESULTS_TABLE = "CREATE TABLE IF NOT EXISTS results (match_id TEXT PRIMARY KEY)";
     private static final String SELECT_BY_NICKNAME = "SELECT nickname, rating, peak_rating, wins, draws, losses FROM players WHERE nickname = ?";
     private static final String INSERT_OR_REPLACE = "INSERT OR REPLACE INTO players (nickname, rating, peak_rating, wins, draws, losses) VALUES (?, ?, ?, ?, ?, ?)";
+    private static final String SELECT_RESULT = "SELECT 1 FROM results WHERE match_id = ?";
+    private static final String INSERT_RESULT = "INSERT INTO results (match_id) VALUES (?)";
 
     private final Connection connection;
 
     public SqlitePlayerStore(File file) throws SQLException {
         this.connection = DriverManager.getConnection("jdbc:sqlite:" + file.getPath());
-        createTable();
+        createTables();
     }
 
-    private void createTable() throws SQLException {
+    private void createTables() throws SQLException {
         try (Statement statement = connection.createStatement()) {
-            statement.execute(CREATE_TABLE);
+            statement.execute(CREATE_PLAYERS_TABLE);
+            statement.execute(CREATE_RESULTS_TABLE);
         }
     }
 
@@ -58,6 +62,14 @@ public class SqlitePlayerStore implements PlayerStore, AutoCloseable {
 
     @Override
     public void save(Player player) {
+        try {
+            write(player);
+        } catch (SQLException e) {
+            throw new RuntimeException("Could not save player " + player.nickname(), e);
+        }
+    }
+
+    private void write(Player player) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(INSERT_OR_REPLACE)) {
             statement.setString(1, player.nickname());
             statement.setInt(2, player.rating());
@@ -66,8 +78,57 @@ public class SqlitePlayerStore implements PlayerStore, AutoCloseable {
             statement.setInt(5, player.draws());
             statement.setInt(6, player.losses());
             statement.executeUpdate();
+        }
+    }
+
+    @Override
+    public boolean isRecorded(String matchId) {
+        try (PreparedStatement statement = connection.prepareStatement(SELECT_RESULT)) {
+            statement.setString(1, matchId);
+            try (ResultSet cursor = statement.executeQuery()) {
+                return cursor.next();
+            }
         } catch (SQLException e) {
-            throw new RuntimeException("Could not save player " + player.nickname(), e);
+            throw new RuntimeException("Could not check match " + matchId, e);
+        }
+    }
+
+    @Override
+    public void record(String matchId, Player white, Player black) {
+        try {
+            connection.setAutoCommit(false);
+            writeResult(matchId, white, black);
+            connection.commit();
+        } catch (SQLException e) {
+            rollback();
+            throw new RuntimeException("Could not record match " + matchId, e);
+        } finally {
+            enableAutoCommit();
+        }
+    }
+
+    private void writeResult(String matchId, Player white, Player black) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(INSERT_RESULT)) {
+            statement.setString(1, matchId);
+            statement.executeUpdate();
+        }
+        write(white);
+        write(black);
+    }
+
+    private void rollback() {
+        try {
+            connection.rollback();
+        } catch (SQLException e) {
+            throw new RuntimeException("Could not roll back", e);
+        }
+    }
+
+    private void enableAutoCommit() {
+        try {
+            connection.setAutoCommit(true);
+        } catch (SQLException e) {
+            throw new RuntimeException("Could not restore auto-commit", e);
         }
     }
 
