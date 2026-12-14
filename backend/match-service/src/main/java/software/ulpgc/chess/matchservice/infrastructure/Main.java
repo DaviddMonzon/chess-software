@@ -47,10 +47,14 @@ import static io.javalin.http.ContentType.APPLICATION_JSON;
 public class Main {
     static void main() throws SQLException {
         MatchStore store = new SqliteMatchStore(new File("matches.db"));
-        GameGateway games = new HttpGameGateway(setting("GAME_SERVICE_URL", "http://localhost:8080"));
-        PlayerGateway players = new HttpPlayerGateway(setting("PLAYER_SERVICE_URL", "http://localhost:8084"));
+        GameGateway games = new HttpGameGateway(setting("GAME_SERVICE_URL", "http://localhost:8080"), serviceKey());
+        PlayerGateway players = new HttpPlayerGateway(setting("PLAYER_SERVICE_URL", "http://localhost:8084"), serviceKey());
         HttpAuthenticationGateway authentication = new HttpAuthenticationGateway(setting("AUTHENTICATION_SERVICE_URL", "http://localhost:8083"));
         Javalin.create(config -> init(config, store, games, players, authentication)).start(Integer.parseInt(setting("PORT", "8081")));
+    }
+
+    private static String serviceKey() {
+        return setting("SERVICE_KEY", "local-service-key");
     }
 
     private static String setting(String name, String defaultValue) {
