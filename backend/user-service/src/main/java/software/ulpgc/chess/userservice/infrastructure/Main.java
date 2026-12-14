@@ -33,7 +33,7 @@ import static io.javalin.http.ContentType.APPLICATION_JSON;
 public class Main {
     static void main() throws SQLException {
         UserStore store = new SqliteUserStore(new File("users.db"));
-        PlayerGateway players = new HttpPlayerGateway(setting("PLAYER_SERVICE_URL", "http://localhost:8084"));
+        PlayerGateway players = new HttpPlayerGateway(setting("PLAYER_SERVICE_URL", "http://localhost:8084"), setting("SERVICE_KEY", "local-service-key"));
         HttpAuthenticationGateway authentication = new HttpAuthenticationGateway(setting("AUTHENTICATION_SERVICE_URL", "http://localhost:8083"));
         Javalin.create(config -> init(config, store, players, authentication)).start(Integer.parseInt(setting("PORT", "8082")));
     }
