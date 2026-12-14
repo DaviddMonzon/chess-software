@@ -21,7 +21,7 @@ public class MakeMoveEndPoint implements Handler {
     @Override
     public void handle(Context context) {
         MoveDto move = moveOf(context);
-        String status = useCase.execute(context.pathParam("id"), move.toPlayer(), move.toMove());
+        String status = useCase.execute(context.pathParam("id"), AuthenticatedEndPoint.nicknameOf(context), move.toMove());
         context.contentType(APPLICATION_JSON).result(new Gson().toJson(Map.of("status", status)));
     }
 
