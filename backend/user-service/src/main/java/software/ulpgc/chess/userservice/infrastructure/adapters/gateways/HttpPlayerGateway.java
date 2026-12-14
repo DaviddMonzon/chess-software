@@ -16,11 +16,14 @@ import java.util.Map;
 public class HttpPlayerGateway implements PlayerGateway {
     private static final Duration TIMEOUT = Duration.ofSeconds(5);
     private static final int CONFLICT = 409;
+    private static final String SERVICE_KEY_HEADER = "Service-Key";
     private final String url;
+    private final String serviceKey;
     private final HttpClient client;
 
-    public HttpPlayerGateway(String url) {
+    public HttpPlayerGateway(String url, String serviceKey) {
         this.url = url;
+        this.serviceKey = serviceKey;
         this.client = HttpClient.newHttpClient();
     }
 
@@ -28,6 +31,7 @@ public class HttpPlayerGateway implements PlayerGateway {
     public void create(String nickname, String skillLevel) {
         send(HttpRequest.newBuilder(URI.create(url + "/v1/players"))
                 .timeout(TIMEOUT)
+                .header(SERVICE_KEY_HEADER, serviceKey)
                 .POST(HttpRequest.BodyPublishers.ofString(new Gson().toJson(Map.of("nickname", nickname, "skillLevel", skillLevel))))
                 .build());
     }

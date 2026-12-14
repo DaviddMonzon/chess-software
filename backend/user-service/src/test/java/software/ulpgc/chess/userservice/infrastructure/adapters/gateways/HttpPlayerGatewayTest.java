@@ -2,6 +2,7 @@ package software.ulpgc.chess.userservice.infrastructure.adapters.gateways;
 
 import io.javalin.Javalin;
 import io.javalin.http.Context;
+import io.javalin.http.UnauthorizedResponse;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -12,8 +13,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class HttpPlayerGatewayTest {
-    private final Javalin playerService = Javalin.create(config -> config.routes.post("/v1/players", HttpPlayerGatewayTest::answerCreation)).start(0);
-    private final HttpPlayerGateway gateway = new HttpPlayerGateway("http://localhost:" + playerService.port());
+    private final Javalin playerService = Javalin.create(config -> {
+        config.routes.before(context -> {
+            if (!"secret".equals(context.header("Service-Key"))) throw new UnauthorizedResponse();
+        });
+        config.routes.post("/v1/players", HttpPlayerGatewayTest::answerCreation);
+    }).start(0);
+    private final HttpPlayerGateway gateway = new HttpPlayerGateway("http://localhost:" + playerService.port(), "secret");
 
     private static void answerCreation(Context context) {
         if (context.body().contains("\"skillLevel\":\"Expert\"")) context.status(400).result("{\"error\":\"Invalid skillLevel: Expert\"}");
@@ -49,7 +55,12 @@ public class HttpPlayerGatewayTest {
     }
 
     @Test
+    void wrongServiceKeyIsReportedAsUnavailable() {
+        assertThrows(UncheckedIOException.class, () -> new HttpPlayerGateway("http://localhost:" + playerService.port(), "guess").create("Hikaru", "Beginner"));
+    }
+
+    @Test
     void unavailablePlayerServiceIsReported() {
-        assertThrows(UncheckedIOException.class, () -> new HttpPlayerGateway("http://localhost:1").create("Hikaru", "Beginner"));
+        assertThrows(UncheckedIOException.class, () -> new HttpPlayerGateway("http://localhost:1", "secret").create("Hikaru", "Beginner"));
     }
 }
