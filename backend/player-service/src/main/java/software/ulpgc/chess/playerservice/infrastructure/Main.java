@@ -12,6 +12,8 @@ import software.ulpgc.chess.playerservice.architecture.usecases.PlayerNotFoundEx
 import software.ulpgc.chess.playerservice.architecture.usecases.RecordResultUseCase;
 import software.ulpgc.chess.playerservice.architecture.usecases.ResultAlreadyRecordedException;
 import software.ulpgc.chess.playerservice.architecture.usecases.RetrievePlayerUseCase;
+import software.ulpgc.chess.playerservice.infrastructure.adapters.endpoints.InternalEndPoint;
+import software.ulpgc.chess.playerservice.infrastructure.adapters.endpoints.InvalidServiceKeyException;
 import software.ulpgc.chess.playerservice.infrastructure.adapters.endpoints.CreatePlayerEndPoint;
 import software.ulpgc.chess.playerservice.infrastructure.adapters.endpoints.RecordResultEndPoint;
 import software.ulpgc.chess.playerservice.infrastructure.adapters.endpoints.RetrievePlayerEndPoint;
@@ -26,18 +28,19 @@ import static io.javalin.http.ContentType.APPLICATION_JSON;
 public class Main {
     static void main() throws SQLException {
         PlayerStore store = new SqlitePlayerStore(new File("players.db"));
-        Javalin.create(config -> init(config, store)).start(port());
+        Javalin.create(config -> init(config, store, setting("SERVICE_KEY", "local-service-key"))).start(Integer.parseInt(setting("PORT", "8084")));
     }
 
-    private static int port() {
-        return Integer.parseInt(System.getenv().getOrDefault("PORT", "8084"));
+    private static String setting(String name, String defaultValue) {
+        return System.getenv().getOrDefault(name, defaultValue);
     }
 
-    private static void init(JavalinConfig config, PlayerStore store) {
-        config.routes.post("/v1/players", new CreatePlayerEndPoint(new CreatePlayerUseCase(store)));
+    private static void init(JavalinConfig config, PlayerStore store, String serviceKey) {
+        config.routes.post("/v1/players", new InternalEndPoint(serviceKey, new CreatePlayerEndPoint(new CreatePlayerUseCase(store))));
         config.routes.get("/v1/players/{nickname}", new RetrievePlayerEndPoint(new RetrievePlayerUseCase(store)));
-        config.routes.post("/v1/results", new RecordResultEndPoint(new RecordResultUseCase(store)));
+        config.routes.post("/v1/results", new InternalEndPoint(serviceKey, new RecordResultEndPoint(new RecordResultUseCase(store))));
         config.routes.exception(IllegalArgumentException.class, (exception, context) -> error(context, 400, exception.getMessage()));
+        config.routes.exception(InvalidServiceKeyException.class, (exception, context) -> error(context, 401, exception.getMessage()));
         config.routes.exception(JsonParseException.class, (exception, context) -> error(context, 400, "Invalid JSON"));
         config.routes.exception(PlayerNotFoundException.class, (exception, context) -> error(context, 404, exception.getMessage()));
         config.routes.exception(PlayerAlreadyExistsException.class, (exception, context) -> error(context, 409, exception.getMessage()));
