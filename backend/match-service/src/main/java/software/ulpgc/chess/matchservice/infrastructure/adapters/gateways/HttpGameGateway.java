@@ -3,6 +3,7 @@ package software.ulpgc.chess.matchservice.infrastructure.adapters.gateways;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import software.ulpgc.chess.matchservice.architecture.model.Color;
+import software.ulpgc.chess.matchservice.architecture.model.GameOverview;
 import software.ulpgc.chess.matchservice.architecture.model.Move;
 import software.ulpgc.chess.matchservice.architecture.ports.GameGateway;
 import software.ulpgc.chess.matchservice.architecture.usecases.GameOverException;
@@ -32,8 +33,9 @@ public class HttpGameGateway implements GameGateway {
     }
 
     @Override
-    public Color turn(String gameId) {
-        return Color.valueOf(field("turn", send(get("/v1/games/" + gameId))));
+    public GameOverview overview(String gameId) {
+        JsonObject game = new Gson().fromJson(send(get("/v1/games/" + gameId)), JsonObject.class);
+        return new GameOverview(Color.valueOf(game.get("turn").getAsString()), game.get("status").getAsString(), game.getAsJsonArray("moves").size());
     }
 
     @Override
