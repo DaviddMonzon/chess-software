@@ -2,6 +2,7 @@ package software.ulpgc.chess.matchservice.architecture.usecases;
 
 import software.ulpgc.chess.matchservice.architecture.model.Color;
 import software.ulpgc.chess.matchservice.architecture.model.GameOverview;
+import software.ulpgc.chess.matchservice.architecture.model.Match;
 import software.ulpgc.chess.matchservice.architecture.model.Move;
 import software.ulpgc.chess.matchservice.architecture.ports.GameGateway;
 
@@ -53,6 +54,11 @@ public class FakeGameGateway implements GameGateway {
         this.resignedColor = color;
         this.status = color + "Resigned";
         return status;
+    }
+
+    @Override
+    public String scoresheet(Match match) {
+        return "[White \"" + match.white() + "\"] *";
     }
 
     public String movedGameId() {

@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import software.ulpgc.chess.matchservice.architecture.model.Color;
 import software.ulpgc.chess.matchservice.architecture.model.GameOverview;
+import software.ulpgc.chess.matchservice.architecture.model.Match;
 import software.ulpgc.chess.matchservice.architecture.model.Move;
 import software.ulpgc.chess.matchservice.architecture.ports.GameGateway;
 import software.ulpgc.chess.matchservice.architecture.usecases.GameOverException;
@@ -11,11 +12,16 @@ import software.ulpgc.chess.matchservice.architecture.usecases.GameOverException
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class HttpGameGateway implements GameGateway {
     private static final Duration TIMEOUT = Duration.ofSeconds(5);
@@ -49,6 +55,21 @@ public class HttpGameGateway implements GameGateway {
     @Override
     public String resign(String gameId, Color color) {
         return field("status", send(post("/v1/games/" + gameId + "/resignation", new Gson().toJson(Map.of("color", color.name())))));
+    }
+
+    @Override
+    public String scoresheet(Match match) {
+        return send(get("/v1/games/" + match.gameId() + "/scoresheet?" + tagsOf(match)));
+    }
+
+    private static String tagsOf(Match match) {
+        return Stream.of(Optional.of("white=" + encoded(match.white())), match.black().map(black -> "black=" + encoded(black)), Optional.of("date=" + match.date()))
+                .flatMap(Optional::stream)
+                .collect(Collectors.joining("&"));
+    }
+
+    private static String encoded(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8);
     }
 
     private HttpRequest get(String path) {
