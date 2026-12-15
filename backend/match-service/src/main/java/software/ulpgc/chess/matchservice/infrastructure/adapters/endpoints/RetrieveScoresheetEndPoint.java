@@ -13,6 +13,8 @@ public class RetrieveScoresheetEndPoint implements Handler {
 
     @Override
     public void handle(Context context) {
-        context.contentType("application/x-chess-pgn").result(useCase.execute(context.pathParam("id")));
+        context.contentType("application/x-chess-pgn")
+                .header("Content-Disposition", "attachment; filename=\"match-" + context.pathParam("id") + ".pgn\"")
+                .result(useCase.execute(context.pathParam("id")));
     }
 }
