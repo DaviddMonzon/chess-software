@@ -43,7 +43,7 @@ public class Main {
     private static void init(JavalinConfig config, GameStore store, String serviceKey) {
         config.routes.post("/v1/games", new InternalEndPoint(serviceKey, new CreateGameEndPoint(new CreateGameUseCase(store))));
         config.routes.get("/v1/games/{id}", new RetrieveGameEndPoint(new RetrieveGameUseCase(store)));
-        config.routes.get("/v1/games/{id}/scoresheet", new RetrieveScoresheetEndPoint(new RetrieveScoresheetUseCase(store)));
+        config.routes.get("/v1/games/{id}/scoresheet", new InternalEndPoint(serviceKey, new RetrieveScoresheetEndPoint(new RetrieveScoresheetUseCase(store))));
         config.routes.post("/v1/games/{id}/moves", new InternalEndPoint(serviceKey, new MakeMoveEndPoint(new MakeMoveUseCase(store))));
         config.routes.post("/v1/games/{id}/resignation", new InternalEndPoint(serviceKey, new ResignGameEndPoint(new ResignGameUseCase(store))));
         config.routes.exception(IllegalArgumentException.class, (exception, context) -> error(context, 400, exception.getMessage()));
