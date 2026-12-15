@@ -22,6 +22,7 @@ import software.ulpgc.chess.matchservice.architecture.usecases.PlayerNotFoundExc
 import software.ulpgc.chess.matchservice.architecture.usecases.ResignMatchUseCase;
 import software.ulpgc.chess.matchservice.architecture.usecases.RetrieveMatchHistoryUseCase;
 import software.ulpgc.chess.matchservice.architecture.usecases.RetrieveMatchUseCase;
+import software.ulpgc.chess.matchservice.architecture.usecases.RetrieveScoresheetUseCase;
 import software.ulpgc.chess.matchservice.architecture.usecases.RetrieveWaitingMatchesUseCase;
 import software.ulpgc.chess.matchservice.infrastructure.adapters.endpoints.AuthenticatedEndPoint;
 import software.ulpgc.chess.matchservice.infrastructure.adapters.endpoints.CreateMatchEndPoint;
@@ -30,6 +31,7 @@ import software.ulpgc.chess.matchservice.infrastructure.adapters.endpoints.MakeM
 import software.ulpgc.chess.matchservice.infrastructure.adapters.endpoints.ResignMatchEndPoint;
 import software.ulpgc.chess.matchservice.infrastructure.adapters.endpoints.RetrieveMatchEndPoint;
 import software.ulpgc.chess.matchservice.infrastructure.adapters.endpoints.RetrieveMatchHistoryEndPoint;
+import software.ulpgc.chess.matchservice.infrastructure.adapters.endpoints.RetrieveScoresheetEndPoint;
 import software.ulpgc.chess.matchservice.infrastructure.adapters.endpoints.RetrieveWaitingMatchesEndPoint;
 import software.ulpgc.chess.matchservice.infrastructure.adapters.gateways.HttpAuthenticationGateway;
 import software.ulpgc.chess.matchservice.infrastructure.adapters.gateways.HttpGameGateway;
@@ -66,6 +68,7 @@ public class Main {
         config.routes.post("/v1/matches", new AuthenticatedEndPoint(authentication, new CreateMatchEndPoint(new CreateMatchUseCase(store, games, players))));
         config.routes.get("/v1/matches/waiting", new RetrieveWaitingMatchesEndPoint(new RetrieveWaitingMatchesUseCase(store)));
         config.routes.get("/v1/matches/{id}", new RetrieveMatchEndPoint(new RetrieveMatchUseCase(store)));
+        config.routes.get("/v1/matches/{id}/scoresheet", new RetrieveScoresheetEndPoint(new RetrieveScoresheetUseCase(store, games)));
         config.routes.post("/v1/matches/{id}/join", new AuthenticatedEndPoint(authentication, new JoinMatchEndPoint(new JoinMatchUseCase(store, players))));
         config.routes.post("/v1/matches/{id}/moves", new AuthenticatedEndPoint(authentication, new MakeMoveEndPoint(new MakeMoveUseCase(store, games, completion))));
         config.routes.post("/v1/matches/{id}/resignation", new AuthenticatedEndPoint(authentication, new ResignMatchEndPoint(new ResignMatchUseCase(store, games, completion))));
