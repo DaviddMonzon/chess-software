@@ -8,12 +8,10 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static software.ulpgc.chess.gameservice.architecture.model.Color.Black;
-import static software.ulpgc.chess.gameservice.architecture.model.Color.White;
-import static software.ulpgc.chess.gameservice.architecture.model.GameStatus.Ongoing;
+import static software.ulpgc.chess.gameservice.architecture.model.GameResult.Unfinished;
 
 public class ScoresheetTest {
-    private final Scoresheet scoresheet = Scoresheet.of(List.of(new AlgebraicMove("e4")), Black, Ongoing);
+    private final Scoresheet scoresheet = Scoresheet.of(List.of(new AlgebraicMove("e4")), Unfinished);
 
     @Test
     void newScoresheetHasNoPlayersNorDate() {
@@ -31,17 +29,16 @@ public class ScoresheetTest {
     }
 
     @Test
-    void addingPlayersKeepsTheMovesTurnAndStatus() {
+    void addingPlayersKeepsTheMovesAndTheResult() {
         Scoresheet filled = scoresheet.withWhite("magnus");
         assertEquals(List.of(new AlgebraicMove("e4")), filled.moves());
-        assertEquals(Black, filled.turn());
-        assertEquals(Ongoing, filled.status());
+        assertEquals(Unfinished, filled.result());
     }
 
     @Test
     void movesCannotBeChangedFromOutside() {
         List<AlgebraicMove> moves = new ArrayList<>(List.of(new AlgebraicMove("e4")));
-        Scoresheet copy = Scoresheet.of(moves, White, Ongoing);
+        Scoresheet copy = Scoresheet.of(moves, Unfinished);
         moves.add(new AlgebraicMove("e5"));
         assertEquals(1, copy.moves().size());
     }

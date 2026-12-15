@@ -12,10 +12,9 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static software.ulpgc.chess.gameservice.architecture.model.Color.Black;
-import static software.ulpgc.chess.gameservice.architecture.model.Color.White;
-import static software.ulpgc.chess.gameservice.architecture.model.GameStatus.BlackResigned;
-import static software.ulpgc.chess.gameservice.architecture.model.GameStatus.Checkmate;
-import static software.ulpgc.chess.gameservice.architecture.model.GameStatus.Ongoing;
+import static software.ulpgc.chess.gameservice.architecture.model.GameResult.BlackWins;
+import static software.ulpgc.chess.gameservice.architecture.model.GameResult.Unfinished;
+import static software.ulpgc.chess.gameservice.architecture.model.GameResult.WhiteWins;
 
 public class RetrieveScoresheetUseCaseTest {
     private final InMemoryGameStore store = new InMemoryGameStore();
@@ -24,30 +23,29 @@ public class RetrieveScoresheetUseCaseTest {
     private final RetrieveScoresheetUseCase retrieveScoresheet = new RetrieveScoresheetUseCase(store);
 
     @Test
-    void newGameHasAnEmptyScoresheetWithWhiteToMove() {
-        assertEquals(Scoresheet.of(List.of(), White, Ongoing), retrieveScoresheet.execute(id));
+    void newGameHasAnEmptyUnfinishedScoresheet() {
+        assertEquals(Scoresheet.of(List.of(), Unfinished), retrieveScoresheet.execute(id));
     }
 
     @Test
     void movesAreWrittenInAlgebraicNotation() {
         play("e2e4", "e7e5", "g1f3");
         assertEquals(algebraic("e4", "e5", "Nf3"), retrieveScoresheet.execute(id).moves());
-        assertEquals(Black, retrieveScoresheet.execute(id).turn());
     }
 
     @Test
-    void checkmateIsRecordedInTheLastMoveAndTheStatus() {
+    void checkmateIsRecordedInTheLastMoveAndTheResult() {
         play("f2f3", "e7e5", "g2g4", "d8h4");
         Scoresheet scoresheet = retrieveScoresheet.execute(id);
         assertEquals(algebraic("f3", "e5", "g4", "Qh4#"), scoresheet.moves());
-        assertEquals(Checkmate, scoresheet.status());
+        assertEquals(BlackWins, scoresheet.result());
     }
 
     @Test
-    void resignationIsRecordedInTheStatus() {
+    void resignationGivesTheWinToTheOpponent() {
         play("e2e4");
         new ResignGameUseCase(store).execute(id, Black);
-        assertEquals(BlackResigned, retrieveScoresheet.execute(id).status());
+        assertEquals(WhiteWins, retrieveScoresheet.execute(id).result());
     }
 
     @Test

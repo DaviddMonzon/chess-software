@@ -1,46 +1,36 @@
 package software.ulpgc.chess.gameservice.infrastructure.adapters.pgn;
 
 import org.junit.jupiter.api.Test;
-import software.ulpgc.chess.gameservice.architecture.model.Color;
-import software.ulpgc.chess.gameservice.architecture.model.GameStatus;
+import software.ulpgc.chess.gameservice.architecture.model.GameResult;
 import software.ulpgc.chess.gameservice.architecture.model.notation.Scoresheet;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static software.ulpgc.chess.gameservice.architecture.model.Color.Black;
-import static software.ulpgc.chess.gameservice.architecture.model.Color.White;
-import static software.ulpgc.chess.gameservice.architecture.model.GameStatus.*;
+import static software.ulpgc.chess.gameservice.architecture.model.GameResult.*;
 
 public class PgnGameTerminationMarkerTest {
     @Test
-    void whiteWinsWhenBlackIsCheckmated() {
-        assertEquals("1-0", marker(Black, Checkmate));
+    void whiteWinIsOneZero() {
+        assertEquals("1-0", marker(WhiteWins));
     }
 
     @Test
-    void blackWinsWhenWhiteIsCheckmated() {
-        assertEquals("0-1", marker(White, Checkmate));
+    void blackWinIsZeroOne() {
+        assertEquals("0-1", marker(BlackWins));
     }
 
     @Test
-    void resignationGivesTheWinToTheOpponent() {
-        assertEquals("0-1", marker(White, WhiteResigned));
-        assertEquals("1-0", marker(White, BlackResigned));
-    }
-
-    @Test
-    void stalemateIsADraw() {
-        assertEquals("1/2-1/2", marker(Black, Stalemate));
+    void drawIsHalfAPointEach() {
+        assertEquals("1/2-1/2", marker(Draw));
     }
 
     @Test
     void unfinishedGameIsMarkedWithAsterisk() {
-        assertEquals("*", marker(White, Ongoing));
-        assertEquals("*", marker(Black, Check));
+        assertEquals("*", marker(Unfinished));
     }
 
-    private static String marker(Color turn, GameStatus status) {
-        return new PgnGameTerminationMarker(Scoresheet.of(List.of(), turn, status)).text();
+    private static String marker(GameResult result) {
+        return new PgnGameTerminationMarker(Scoresheet.of(List.of(), result)).text();
     }
 }

@@ -4,6 +4,7 @@ import software.ulpgc.chess.gameservice.architecture.domain.GameProgress;
 import software.ulpgc.chess.gameservice.architecture.domain.GameReplay;
 import software.ulpgc.chess.gameservice.architecture.domain.notation.AlgebraicMoveFormatter;
 import software.ulpgc.chess.gameservice.architecture.model.Game;
+import software.ulpgc.chess.gameservice.architecture.model.GameResult;
 import software.ulpgc.chess.gameservice.architecture.model.Position;
 import software.ulpgc.chess.gameservice.architecture.model.notation.AlgebraicMove;
 import software.ulpgc.chess.gameservice.architecture.model.notation.Scoresheet;
@@ -25,7 +26,7 @@ public class RetrieveScoresheetUseCase {
 
     private Scoresheet scoresheetOf(Game game) {
         List<Position> positions = new GameReplay(game).positions().toList();
-        return Scoresheet.of(algebraicMoves(game, positions), positions.getLast().state().turn(), new GameProgress(game).status());
+        return Scoresheet.of(algebraicMoves(game, positions), GameResult.of(new GameProgress(game).status(), positions.getLast().state().turn()));
     }
 
     private List<AlgebraicMove> algebraicMoves(Game game, List<Position> positions) {

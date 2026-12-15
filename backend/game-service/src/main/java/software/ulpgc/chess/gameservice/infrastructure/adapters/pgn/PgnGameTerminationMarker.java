@@ -1,6 +1,5 @@
 package software.ulpgc.chess.gameservice.infrastructure.adapters.pgn;
 
-import software.ulpgc.chess.gameservice.architecture.model.Color;
 import software.ulpgc.chess.gameservice.architecture.model.notation.Scoresheet;
 
 public class PgnGameTerminationMarker {
@@ -11,12 +10,11 @@ public class PgnGameTerminationMarker {
     }
 
     public String text() {
-        return switch (scoresheet.status()) {
-            case Checkmate -> scoresheet.turn() == Color.White ? "0-1" : "1-0";
-            case WhiteResigned -> "0-1";
-            case BlackResigned -> "1-0";
-            case Stalemate -> "1/2-1/2";
-            case Ongoing, Check -> "*";
+        return switch (scoresheet.result()) {
+            case WhiteWins -> "1-0";
+            case BlackWins -> "0-1";
+            case Draw -> "1/2-1/2";
+            case Unfinished -> "*";
         };
     }
 }

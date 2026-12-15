@@ -8,15 +8,13 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static software.ulpgc.chess.gameservice.architecture.model.Color.Black;
-import static software.ulpgc.chess.gameservice.architecture.model.Color.White;
-import static software.ulpgc.chess.gameservice.architecture.model.GameStatus.Checkmate;
-import static software.ulpgc.chess.gameservice.architecture.model.GameStatus.Ongoing;
+import static software.ulpgc.chess.gameservice.architecture.model.GameResult.Unfinished;
+import static software.ulpgc.chess.gameservice.architecture.model.GameResult.WhiteWins;
 
 public class PgnTagPairSectionTest {
     @Test
     void writesTheSevenTagRosterInItsOrder() {
-        Scoresheet scoresheet = Scoresheet.of(List.of(), Black, Checkmate)
+        Scoresheet scoresheet = Scoresheet.of(List.of(), WhiteWins)
                 .withWhite("magnus").withBlack("hikaru").withDate(LocalDate.of(2026, 12, 5));
         assertEquals("""
                 [Event "?"]
@@ -30,7 +28,7 @@ public class PgnTagPairSectionTest {
 
     @Test
     void unknownPlayersAndDateUseQuestionMarks() {
-        String section = new PgnTagPairSection(Scoresheet.of(List.of(), White, Ongoing)).text();
+        String section = new PgnTagPairSection(Scoresheet.of(List.of(), Unfinished)).text();
         assertTrue(section.contains("[Date \"????.??.??\"]"));
         assertTrue(section.contains("[White \"?\"]"));
         assertTrue(section.contains("[Black \"?\"]"));
@@ -39,7 +37,7 @@ public class PgnTagPairSectionTest {
 
     @Test
     void quotesAndBackslashesAreEscaped() {
-        String section = new PgnTagPairSection(Scoresheet.of(List.of(), White, Ongoing).withWhite("a\"b\\c")).text();
+        String section = new PgnTagPairSection(Scoresheet.of(List.of(), Unfinished).withWhite("a\"b\\c")).text();
         assertTrue(section.contains("[White \"a\\\"b\\\\c\"]"));
     }
 }
