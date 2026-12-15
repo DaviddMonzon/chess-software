@@ -58,7 +58,7 @@ public class FakeGameGateway implements GameGateway {
 
     @Override
     public String scoresheet(Match match) {
-        return "[White \"" + match.white() + "\"] *";
+        return match.white() + " " + match.black().orElse("?") + " " + match.date();
     }
 
     public String movedGameId() {
