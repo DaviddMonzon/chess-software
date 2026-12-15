@@ -1,7 +1,5 @@
 package software.ulpgc.chess.authenticationservice.infrastructure.adapters.dtos;
 
-import software.ulpgc.chess.authenticationservice.architecture.model.Password;
-
 import java.util.Optional;
 
 public record AccountClosureDto(String password) {
