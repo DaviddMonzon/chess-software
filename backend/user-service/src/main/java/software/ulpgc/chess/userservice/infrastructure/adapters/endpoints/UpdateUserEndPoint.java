@@ -26,7 +26,7 @@ public class UpdateUserEndPoint implements Handler {
     private static User userOf(Context context) {
         return Optional.ofNullable(new Gson().fromJson(context.body(), UserDto.class))
                 .orElseThrow(() -> new IllegalArgumentException("Missing user"))
-                .withNickname(context.pathParam("nickname"))
+                .withNickname(AuthenticatedEndPoint.nicknameOf(context))
                 .toUser();
     }
 }

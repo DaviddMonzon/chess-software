@@ -6,7 +6,7 @@
 
     <groupId>software.ulpgc.chess</groupId>
     <artifactId>chess-software</artifactId>
-    <version>0.6.0</version>
+    <version>0.7.0</version>
     <packaging>pom</packaging>
 
     <modules>

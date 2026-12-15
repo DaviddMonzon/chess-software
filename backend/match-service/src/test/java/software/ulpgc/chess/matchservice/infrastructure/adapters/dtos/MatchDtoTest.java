@@ -5,7 +5,6 @@ import software.ulpgc.chess.matchservice.architecture.model.GameResult;
 import software.ulpgc.chess.matchservice.architecture.model.Match;
 
 import java.time.LocalDate;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

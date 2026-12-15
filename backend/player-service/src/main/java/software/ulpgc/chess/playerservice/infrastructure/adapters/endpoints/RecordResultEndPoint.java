@@ -21,7 +21,7 @@ public class RecordResultEndPoint implements Handler {
     @Override
     public void handle(Context context) {
         ResultDto result = resultOf(context);
-        RatedGameDto game = RatedGameDto.of(useCase.execute(result.toWhite(), result.toBlack(), result.toGameResult()));
+        RatedGameDto game = RatedGameDto.of(useCase.execute(result.toMatchId(), result.toWhite(), result.toBlack(), result.toGameResult()));
         context.contentType(APPLICATION_JSON).result(new Gson().toJson(game));
     }
 

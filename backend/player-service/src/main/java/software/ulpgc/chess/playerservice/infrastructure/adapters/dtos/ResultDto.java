@@ -5,7 +5,11 @@ import software.ulpgc.chess.playerservice.architecture.model.GameResult;
 import java.util.Arrays;
 import java.util.Optional;
 
-public record ResultDto(String white, String black, String result) {
+public record ResultDto(String matchId, String white, String black, String result) {
+    public String toMatchId() {
+        return required(matchId, "matchId");
+    }
+
     public String toWhite() {
         return required(white, "white");
     }

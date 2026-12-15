@@ -3,21 +3,25 @@ package software.ulpgc.chess.matchservice.architecture.usecases;
 import software.ulpgc.chess.matchservice.architecture.model.Match;
 import software.ulpgc.chess.matchservice.architecture.ports.GameGateway;
 import software.ulpgc.chess.matchservice.architecture.ports.MatchStore;
+import software.ulpgc.chess.matchservice.architecture.ports.PlayerGateway;
 
 import java.time.LocalDate;
 import java.util.UUID;
 
 public class CreateMatchUseCase {
     private final MatchStore store;
-    private final GameGateway gateway;
+    private final GameGateway games;
+    private final PlayerGateway players;
 
-    public CreateMatchUseCase(MatchStore store, GameGateway gateway) {
+    public CreateMatchUseCase(MatchStore store, GameGateway games, PlayerGateway players) {
         this.store = store;
-        this.gateway = gateway;
+        this.games = games;
+        this.players = players;
     }
 
     public String execute(String white) {
-        Match match = Match.of(UUID.randomUUID().toString(), gateway.create(), white, LocalDate.now());
+        if (!players.exists(white)) throw new PlayerNotFoundException(white);
+        Match match = Match.of(UUID.randomUUID().toString(), games.create(), white, LocalDate.now());
         store.save(match);
         return match.id();
     }

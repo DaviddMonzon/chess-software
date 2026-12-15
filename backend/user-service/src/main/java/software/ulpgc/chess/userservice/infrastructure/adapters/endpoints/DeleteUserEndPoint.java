@@ -13,7 +13,7 @@ public class DeleteUserEndPoint implements Handler {
 
     @Override
     public void handle(Context context) {
-        useCase.execute(context.pathParam("nickname"));
+        useCase.execute(AuthenticatedEndPoint.nicknameOf(context));
         context.status(204);
     }
 }

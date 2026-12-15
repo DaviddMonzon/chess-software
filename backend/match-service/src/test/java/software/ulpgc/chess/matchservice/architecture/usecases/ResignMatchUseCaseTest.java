@@ -3,39 +3,56 @@ package software.ulpgc.chess.matchservice.architecture.usecases;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.matchservice.architecture.model.Color;
 import software.ulpgc.chess.matchservice.architecture.model.GameResult;
-import software.ulpgc.chess.matchservice.architecture.model.Match;
 import software.ulpgc.chess.matchservice.infrastructure.adapters.persistence.InMemoryMatchStore;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class ResignMatchUseCaseTest {
     private final InMemoryMatchStore store = new InMemoryMatchStore();
-    private final FakeGameGateway gateway = new FakeGameGateway(Color.White);
-    private final String id = new CreateMatchUseCase(store, gateway).execute("alice");
-    private final ResignMatchUseCase resignMatch = new ResignMatchUseCase(store, gateway);
+    private final FakeGameGateway games = new FakeGameGateway(Color.White);
+    private final FakePlayerGateway players = new FakePlayerGateway();
+    private final String id = new CreateMatchUseCase(store, games, players).execute("alice");
+    private final ResignMatchUseCase resignMatch = resignMatchWith(games);
 
     @Test
     void resignationIsForwardedWithThePlayerColor() {
-        new JoinMatchUseCase(store).execute(id, "bob");
+        bobJoins();
         assertEquals("BlackResigned", resignMatch.execute(id, "bob"));
-        assertEquals(Color.Black, gateway.resignedColor());
+        assertEquals(Color.Black, games.resignedColor());
     }
 
     @Test
-    void opponentWinsTheMatch() {
-        new JoinMatchUseCase(store).execute(id, "bob");
+    void opponentWinsTheMatchAndItIsRecorded() {
+        bobJoins();
         resignMatch.execute(id, "alice");
         assertEquals(Optional.of(GameResult.BlackWins), store.load(id).orElseThrow().result());
+        assertEquals(List.of(id + " alice bob BlackWins"), players.recorded());
+    }
+
+    @Test
+    void resigningBeforeAnyMoveAbortsTheMatch() {
+        bobJoins();
+        assertEquals("Aborted", resignMatchWith(new FakeGameGateway(Color.White, "Ongoing", 0)).execute(id, "bob"));
+        assertEquals(Optional.of(GameResult.Aborted), store.load(id).orElseThrow().result());
+    }
+
+    @Test
+    void abortedMatchIsNotRatedNorSentToTheGame() {
+        bobJoins();
+        FakeGameGateway newGame = new FakeGameGateway(Color.White, "Ongoing", 0);
+        resignMatchWith(newGame).execute(id, "alice");
+        assertEquals(List.of(), players.recorded());
+        assertNull(newGame.resignedColor());
     }
 
     @Test
     void outsiderCannotResign() {
-        new JoinMatchUseCase(store).execute(id, "bob");
+        bobJoins();
         assertThrows(NotAPlayerException.class, () -> resignMatch.execute(id, "carol"));
     }
 
@@ -46,7 +63,7 @@ public class ResignMatchUseCaseTest {
 
     @Test
     void cannotResignAFinishedMatch() {
-        new JoinMatchUseCase(store).execute(id, "bob");
+        bobJoins();
         resignMatch.execute(id, "alice");
         assertThrows(GameOverException.class, () -> resignMatch.execute(id, "bob"));
     }
@@ -54,5 +71,13 @@ public class ResignMatchUseCaseTest {
     @Test
     void unknownMatchIsNotFound() {
         assertThrows(MatchNotFoundException.class, () -> resignMatch.execute("unknown", "alice"));
+    }
+
+    private ResignMatchUseCase resignMatchWith(FakeGameGateway gateway) {
+        return new ResignMatchUseCase(store, gateway, new MatchCompletion(store, players));
+    }
+
+    private void bobJoins() {
+        new JoinMatchUseCase(store, players).execute(id, "bob");
     }
 }

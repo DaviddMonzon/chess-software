@@ -2,9 +2,11 @@ package software.ulpgc.chess.matchservice.infrastructure.adapters.gateways;
 
 import io.javalin.Javalin;
 import io.javalin.http.Context;
+import io.javalin.http.UnauthorizedResponse;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.matchservice.architecture.model.Color;
+import software.ulpgc.chess.matchservice.architecture.model.GameOverview;
 import software.ulpgc.chess.matchservice.architecture.model.Move;
 import software.ulpgc.chess.matchservice.architecture.usecases.GameOverException;
 
@@ -16,13 +18,16 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class HttpGameGatewayTest {
     private final Javalin gameService = Javalin.create(config -> {
+        config.routes.before(context -> {
+            if (!"secret".equals(context.header("Service-Key"))) throw new UnauthorizedResponse();
+        });
         config.routes.post("/v1/games", context -> context.status(201).result("{\"id\":\"g1\"}"));
-        config.routes.get("/v1/games/g1", context -> context.result("{\"turn\":\"Black\"}"));
+        config.routes.get("/v1/games/g1", context -> context.result("{\"moves\":[{\"from\":\"e2\",\"to\":\"e4\"}],\"turn\":\"Black\",\"status\":\"Ongoing\"}"));
         config.routes.post("/v1/games/g1/moves", HttpGameGatewayTest::answerMove);
         config.routes.post("/v1/games/g1/resignation", context -> context.result("{\"status\":\"BlackResigned\"}"));
         config.routes.post("/v1/games/over/moves", context -> context.status(409).result("{\"error\":\"Game is over\"}"));
     }).start(0);
-    private final HttpGameGateway gateway = new HttpGameGateway("http://localhost:" + gameService.port());
+    private final HttpGameGateway gateway = new HttpGameGateway("http://localhost:" + gameService.port(), "secret");
 
     private static void answerMove(Context context) {
         if (context.body().contains("\"to\":\"e4\"")) context.result("{\"status\":\"Ongoing\"}");
@@ -40,8 +45,8 @@ public class HttpGameGatewayTest {
     }
 
     @Test
-    void turnIsReadFromTheGame() {
-        assertEquals(Color.Black, gateway.turn("g1"));
+    void overviewIsReadFromTheGame() {
+        assertEquals(new GameOverview(Color.Black, "Ongoing", 1), gateway.overview("g1"));
     }
 
     @Test
@@ -68,11 +73,16 @@ public class HttpGameGatewayTest {
 
     @Test
     void unexpectedAnswerIsReportedAsUnavailable() {
-        assertThrows(UncheckedIOException.class, () -> gateway.turn("unknown"));
+        assertThrows(UncheckedIOException.class, () -> gateway.overview("unknown"));
+    }
+
+    @Test
+    void wrongServiceKeyIsReportedAsUnavailable() {
+        assertThrows(UncheckedIOException.class, () -> new HttpGameGateway("http://localhost:" + gameService.port(), "guess").create());
     }
 
     @Test
     void unavailableGameServiceIsReported() {
-        assertThrows(UncheckedIOException.class, () -> new HttpGameGateway("http://localhost:1").create());
+        assertThrows(UncheckedIOException.class, () -> new HttpGameGateway("http://localhost:1", "secret").create());
     }
 }

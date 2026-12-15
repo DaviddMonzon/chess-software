@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class RetrieveMatchUseCaseTest {
     private final InMemoryMatchStore store = new InMemoryMatchStore();
-    private final String id = new CreateMatchUseCase(store, new FakeGameGateway(Color.White)).execute("alice");
+    private final String id = new CreateMatchUseCase(store, new FakeGameGateway(Color.White), new FakePlayerGateway()).execute("alice");
     private final RetrieveMatchUseCase retrieveMatch = new RetrieveMatchUseCase(store);
 
     @Test

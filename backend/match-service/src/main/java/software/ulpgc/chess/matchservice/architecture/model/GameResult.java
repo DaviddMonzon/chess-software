@@ -3,18 +3,19 @@ package software.ulpgc.chess.matchservice.architecture.model;
 import java.util.Optional;
 
 public enum GameResult {
-    WhiteWins, BlackWins, Draw;
+    WhiteWins, BlackWins, Draw, Aborted;
 
-    public static Optional<GameResult> afterMove(String status, Color mover) {
-        if (status.equals("Checkmate")) return Optional.of(winOf(mover));
-        return status.equals("Stalemate") ? Optional.of(Draw) : Optional.empty();
+    public static Optional<GameResult> of(GameOverview game) {
+        return switch (game.status()) {
+            case "Checkmate" -> Optional.of(game.turn() == Color.White ? BlackWins : WhiteWins);
+            case "Stalemate" -> Optional.of(Draw);
+            case "WhiteResigned" -> Optional.of(BlackWins);
+            case "BlackResigned" -> Optional.of(WhiteWins);
+            default -> Optional.empty();
+        };
     }
 
-    public static GameResult resignationOf(Color color) {
-        return color == Color.White ? BlackWins : WhiteWins;
-    }
-
-    private static GameResult winOf(Color color) {
-        return color == Color.White ? WhiteWins : BlackWins;
+    public boolean isRated() {
+        return this != Aborted;
     }
 }
