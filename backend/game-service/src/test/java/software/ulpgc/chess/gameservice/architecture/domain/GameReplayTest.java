@@ -7,6 +7,8 @@ import software.ulpgc.chess.gameservice.architecture.model.Move;
 import software.ulpgc.chess.gameservice.architecture.model.Position;
 import software.ulpgc.chess.gameservice.architecture.model.Square;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -37,5 +39,12 @@ public class GameReplayTest {
     @Test
     void positionsHaveOneMorePositionThanMoves() {
         assertEquals(3, new GameReplay(openGame).positions().count());
+    }
+
+    @Test
+    void gameCanBeWalkedThroughPositionByPosition() {
+        List<Position> walked = new ArrayList<>();
+        for (Position position : new GameReplay(openGame)) walked.add(position);
+        assertEquals(new GameReplay(openGame).positions().toList(), walked);
     }
 }
