@@ -7,10 +7,12 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.matchservice.architecture.model.Color;
 import software.ulpgc.chess.matchservice.architecture.model.GameOverview;
+import software.ulpgc.chess.matchservice.architecture.model.Match;
 import software.ulpgc.chess.matchservice.architecture.model.Move;
 import software.ulpgc.chess.matchservice.architecture.usecases.GameOverException;
 
 import java.io.UncheckedIOException;
+import java.time.LocalDate;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -25,6 +27,7 @@ public class HttpGameGatewayTest {
         config.routes.get("/v1/games/g1", context -> context.result("{\"moves\":[{\"from\":\"e2\",\"to\":\"e4\"}],\"turn\":\"Black\",\"status\":\"Ongoing\"}"));
         config.routes.post("/v1/games/g1/moves", HttpGameGatewayTest::answerMove);
         config.routes.post("/v1/games/g1/resignation", context -> context.result("{\"status\":\"BlackResigned\"}"));
+        config.routes.get("/v1/games/g1/scoresheet", context -> context.result(context.queryString()));
         config.routes.post("/v1/games/over/moves", context -> context.status(409).result("{\"error\":\"Game is over\"}"));
     }).start(0);
     private final HttpGameGateway gateway = new HttpGameGateway("http://localhost:" + gameService.port(), "secret");
@@ -64,6 +67,17 @@ public class HttpGameGatewayTest {
     @Test
     void resignationReturnsTheStatus() {
         assertEquals("BlackResigned", gateway.resign("g1", Color.Black));
+    }
+
+    @Test
+    void scoresheetIsAskedWithThePlayersAndTheDateOfTheMatch() {
+        Match match = Match.of("m1", "g1", "alice", LocalDate.of(2026, 12, 15)).joinedBy("bob smith");
+        assertEquals("white=alice&black=bob+smith&date=2026-12-15", gateway.scoresheet(match));
+    }
+
+    @Test
+    void scoresheetOfAMatchWithoutOpponentHasNoBlackPlayer() {
+        assertEquals("white=alice&date=2026-12-15", gateway.scoresheet(Match.of("m1", "g1", "alice", LocalDate.of(2026, 12, 15))));
     }
 
     @Test
