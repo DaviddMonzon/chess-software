@@ -3,6 +3,7 @@ package software.ulpgc.chess.gameservice.architecture.domain.notation;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.gameservice.architecture.domain.NextPosition;
 import software.ulpgc.chess.gameservice.architecture.model.Board;
+import software.ulpgc.chess.gameservice.architecture.model.CastlingRight;
 import software.ulpgc.chess.gameservice.architecture.model.Move;
 import software.ulpgc.chess.gameservice.architecture.model.Position;
 import software.ulpgc.chess.gameservice.architecture.model.Square;
@@ -58,6 +59,20 @@ public class AlgebraicMoveFormatterTest {
         Position position = new Position(new Board(Map.of(
                 Square.at("e7"), WhitePawn, Square.at("a1"), WhiteKing, Square.at("h7"), BlackKing)), new State(White, Set.of()));
         assertEquals(new AlgebraicMove("e8=Q"), new AlgebraicMoveFormatter(position, Move.of("e7", "e8", WhiteQueen)).format());
+    }
+
+    @Test
+    void capturingPromotionThatGivesCheckCombinesEverySign() {
+        Position position = new Position(new Board(Map.of(
+                Square.at("e7"), WhitePawn, Square.at("d8"), BlackRook, Square.at("d6"), BlackKing, Square.at("a1"), WhiteKing)), new State(White, Set.of()));
+        assertEquals(new AlgebraicMove("exd8=Q+"), new AlgebraicMoveFormatter(position, Move.of("e7", "d8", WhiteQueen)).format());
+    }
+
+    @Test
+    void castlingThatGivesCheckEndsWithPlus() {
+        Position position = new Position(new Board(Map.of(
+                Square.at("e1"), WhiteKing, Square.at("a1"), WhiteRook, Square.at("d8"), BlackKing)), new State(White, Set.of(CastlingRight.WhiteQueenside)));
+        assertEquals(new AlgebraicMove("O-O-O+"), format(position, "e1c1"));
     }
 
     @Test

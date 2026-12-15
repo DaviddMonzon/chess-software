@@ -53,6 +53,14 @@ public class DisambiguationTest {
         assertEquals("", new Disambiguation(position, Move.of("e4", "d5")).text());
     }
 
+    @Test
+    void pinnedRivalIsIgnored() {
+        Position position = new Position(new Board(Map.of(
+                Square.at("e1"), WhiteKing, Square.at("d2"), WhiteKnight, Square.at("g1"), WhiteKnight,
+                Square.at("b4"), BlackBishop, Square.at("h8"), BlackKing)), new State(White, Set.of()));
+        assertEquals("", new Disambiguation(position, Move.of("g1", "f3")).text());
+    }
+
     private static Position whiteToMove(Map<Square, Piece> pieces) {
         Map<Square, Piece> kings = Map.of(Square.at("h1"), WhiteKing, Square.at("h6"), BlackKing);
         return new Position(new Board(Stream.concat(kings.entrySet().stream(), pieces.entrySet().stream())
