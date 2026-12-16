@@ -28,6 +28,11 @@ public class JoinMatchUseCaseTest {
     }
 
     @Test
+    void cannotJoinYourOwnMatch() {
+        assertThrows(OwnMatchException.class, () -> joinMatch.execute(id, "alice"));
+    }
+
+    @Test
     void unknownPlayerCannotJoin() {
         assertThrows(PlayerNotFoundException.class, () -> joinMatch.execute(id, "mallory"));
     }

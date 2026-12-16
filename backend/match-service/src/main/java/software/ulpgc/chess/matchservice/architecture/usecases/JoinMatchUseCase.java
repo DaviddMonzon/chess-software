@@ -18,6 +18,7 @@ public class JoinMatchUseCase {
         synchronized (store) {
             Match match = store.load(id).orElseThrow(() -> new MatchNotFoundException(id));
             if (!match.isAwaitingOpponent()) throw new MatchFullException();
+            if (match.white().equals(black)) throw new OwnMatchException();
             store.save(match.joinedBy(black));
         }
     }
