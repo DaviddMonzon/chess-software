@@ -45,7 +45,7 @@ public class Main {
         return System.getenv().getOrDefault(name, defaultValue);
     }
 
-    private static void init(JavalinConfig config, PlayerStore store, String serviceKey) {
+    static void init(JavalinConfig config, PlayerStore store, String serviceKey) {
         config.routes.post("/v1/players", new InternalEndPoint(serviceKey, new CreatePlayerEndPoint(new CreatePlayerUseCase(store))));
         config.routes.get("/v1/players/{nickname}", new RetrievePlayerEndPoint(new RetrievePlayerUseCase(store)));
         config.routes.post("/v1/results", new InternalEndPoint(serviceKey, new RecordResultEndPoint(new RecordResultUseCase(store))));
