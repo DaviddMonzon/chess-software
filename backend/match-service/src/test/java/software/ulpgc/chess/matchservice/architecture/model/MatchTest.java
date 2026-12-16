@@ -19,6 +19,13 @@ public class MatchTest {
     }
 
     @Test
+    void onlyAJoinedMatchWithoutResultIsInProgress() {
+        assertFalse(match.isInProgress());
+        assertTrue(match.joinedBy("bob").isInProgress());
+        assertFalse(match.joinedBy("bob").finishedWith(GameResult.Draw).isInProgress());
+    }
+
+    @Test
     void joinedByFillsBlack() {
         assertEquals(Optional.of("bob"), match.joinedBy("bob").black());
     }
