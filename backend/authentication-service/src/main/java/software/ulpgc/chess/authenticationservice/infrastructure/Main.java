@@ -24,6 +24,7 @@ import software.ulpgc.chess.authenticationservice.architecture.usecases.InvalidS
 import software.ulpgc.chess.authenticationservice.architecture.usecases.LogInUseCase;
 import software.ulpgc.chess.authenticationservice.architecture.usecases.LogOutUseCase;
 import software.ulpgc.chess.authenticationservice.architecture.usecases.RetrieveSessionUseCase;
+import software.ulpgc.chess.authenticationservice.infrastructure.adapters.endpoints.AuthenticatedEndPoint;
 import software.ulpgc.chess.authenticationservice.infrastructure.adapters.endpoints.ChangeEmailEndPoint;
 import software.ulpgc.chess.authenticationservice.infrastructure.adapters.endpoints.ChangePasswordEndPoint;
 import software.ulpgc.chess.authenticationservice.infrastructure.adapters.endpoints.CloseAccountEndPoint;
@@ -65,12 +66,13 @@ public class Main {
     }
 
     static void init(JavalinConfig config, AccountStore accounts, SessionStore sessions, PasswordHasher hasher) {
+        RetrieveSessionUseCase retrieveSession = new RetrieveSessionUseCase(sessions);
         config.routes.post("/v1/accounts", new CreateAccountEndPoint(new CreateAccountUseCase(accounts, hasher)));
-        config.routes.put("/v1/accounts/current/password", new ChangePasswordEndPoint(new ChangePasswordUseCase(accounts, sessions, hasher)));
-        config.routes.put("/v1/accounts/current/email", new ChangeEmailEndPoint(new ChangeEmailUseCase(accounts, sessions, hasher)));
-        config.routes.post("/v1/accounts/current/closure", new CloseAccountEndPoint(new CloseAccountUseCase(accounts, sessions, hasher)));
+        config.routes.put("/v1/accounts/current/password", new AuthenticatedEndPoint(retrieveSession, new ChangePasswordEndPoint(new ChangePasswordUseCase(accounts, sessions, hasher))));
+        config.routes.put("/v1/accounts/current/email", new AuthenticatedEndPoint(retrieveSession, new ChangeEmailEndPoint(new ChangeEmailUseCase(accounts, sessions, hasher))));
+        config.routes.post("/v1/accounts/current/closure", new AuthenticatedEndPoint(retrieveSession, new CloseAccountEndPoint(new CloseAccountUseCase(accounts, sessions, hasher))));
         config.routes.post("/v1/sessions", new LogInEndPoint(new LogInUseCase(accounts, sessions, hasher)));
-        config.routes.get("/v1/sessions/current", new RetrieveSessionEndPoint(new RetrieveSessionUseCase(sessions)));
+        config.routes.get("/v1/sessions/current", new RetrieveSessionEndPoint(retrieveSession));
         config.routes.delete("/v1/sessions/current", new LogOutEndPoint(new LogOutUseCase(sessions)));
         handleErrors(config);
     }

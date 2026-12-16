@@ -6,7 +6,7 @@ import software.ulpgc.chess.authenticationservice.infrastructure.adapters.persis
 
 import java.time.Instant;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class LogOutUseCaseTest {
@@ -21,7 +21,20 @@ public class LogOutUseCaseTest {
     }
 
     @Test
-    void loggingOutAnUnknownTokenDoesNothing() {
-        assertDoesNotThrow(() -> logOut.execute("abc123"));
+    void loggingOutAnUnknownTokenIsAnInvalidSession() {
+        assertThrows(InvalidSessionException.class, () -> logOut.execute("abc123"));
+    }
+
+    @Test
+    void loggingOutAnExpiredSessionIsAnInvalidSession() {
+        sessions.save(new Session("abc123", "PatElCartero", Instant.now().minusSeconds(60)));
+        assertThrows(InvalidSessionException.class, () -> logOut.execute("abc123"));
+    }
+
+    @Test
+    void loggingOutTwiceIsAnInvalidSession() {
+        sessions.save(new Session("abc123", "PatElCartero", Instant.now().plusSeconds(60)));
+        logOut.execute("abc123");
+        assertThrows(InvalidSessionException.class, () -> logOut.execute("abc123"));
     }
 }
