@@ -53,7 +53,7 @@ public class Main {
         return System.getenv().getOrDefault(name, defaultValue);
     }
 
-    private static void init(JavalinConfig config, UserStore store, PlayerGateway players, HttpAuthenticationGateway authentication) {
+    static void init(JavalinConfig config, UserStore store, PlayerGateway players, HttpAuthenticationGateway authentication) {
         config.routes.post("/v1/users", new AuthenticatedEndPoint(authentication, new RegisterUserEndPoint(new RegisterUserUseCase(store, players))));
         config.routes.get("/v1/users/current", new AuthenticatedEndPoint(authentication, new RetrieveCurrentUserEndPoint(new RetrieveUserUseCase(store))));
         config.routes.get("/v1/users/{nickname}", new RetrieveUserEndPoint(new RetrieveUserUseCase(store)));
