@@ -21,10 +21,11 @@ public class ResignMatchUseCase {
     public String execute(String id, String player) {
         synchronized (store) {
             Match match = store.load(id).orElseThrow(() -> new MatchNotFoundException(id));
-            if (match.isAwaitingOpponent()) throw new AwaitingOpponentException();
+            if (match.isFinished()) throw new GameOverException();
+            Color color = match.colorOf(player).orElseThrow(NotAPlayerException::new);
+            if (match.isAwaitingOpponent()) return abort(match);
             GameOverview game = games.overview(match.gameId());
             if (completion.completeIfOver(match, game).isFinished()) throw new GameOverException();
-            Color color = match.colorOf(player).orElseThrow(NotAPlayerException::new);
             return game.hasMoves() ? resign(match, color) : abort(match);
         }
     }

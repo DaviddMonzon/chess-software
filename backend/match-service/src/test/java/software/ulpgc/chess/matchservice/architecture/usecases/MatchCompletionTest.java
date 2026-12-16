@@ -23,22 +23,22 @@ public class MatchCompletionTest {
 
     @Test
     void finishedGameStoresTheResultAndRecordsIt() {
-        completion.completeIfOver(match, new GameOverview(Color.Black, "Checkmate", 4));
+        completion.completeIfOver(match, new GameOverview(Color.Black, 4, Optional.of(GameResult.WhiteWins)));
         assertEquals(Optional.of(GameResult.WhiteWins), store.load("m1").orElseThrow().result());
         assertEquals(List.of("m1 alice bob WhiteWins"), players.recorded());
     }
 
     @Test
     void ongoingGameChangesNothing() {
-        assertEquals(match, completion.completeIfOver(match, new GameOverview(Color.White, "Ongoing", 2)));
+        assertEquals(match, completion.completeIfOver(match, new GameOverview(Color.White, 2, Optional.empty())));
         assertEquals(Optional.empty(), store.load("m1"));
         assertEquals(List.of(), players.recorded());
     }
 
     @Test
     void finishedMatchIsNotRecordedTwice() {
-        Match finished = completion.completeIfOver(match, new GameOverview(Color.Black, "Checkmate", 4));
-        completion.completeIfOver(finished, new GameOverview(Color.Black, "Checkmate", 4));
+        Match finished = completion.completeIfOver(match, new GameOverview(Color.Black, 4, Optional.of(GameResult.WhiteWins)));
+        completion.completeIfOver(finished, new GameOverview(Color.Black, 4, Optional.of(GameResult.WhiteWins)));
         assertEquals(1, players.recorded().size());
     }
 

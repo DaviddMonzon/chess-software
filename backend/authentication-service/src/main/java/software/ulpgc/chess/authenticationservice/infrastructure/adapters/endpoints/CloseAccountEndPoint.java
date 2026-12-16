@@ -17,7 +17,8 @@ public class CloseAccountEndPoint implements Handler {
 
     @Override
     public void handle(Context context) {
-        useCase.execute(BearerToken.of(context.header("Authorization")), accountClosureOf(context).requiredPassword());
+        String token = BearerToken.of(context.header("Authorization"));
+        useCase.execute(token, accountClosureOf(context).requiredPassword());
         context.status(204);
     }
 

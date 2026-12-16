@@ -16,6 +16,10 @@ public record Match(String id, String gameId, String white, Optional<String> bla
         return result.isPresent();
     }
 
+    public boolean isInProgress() {
+        return !isAwaitingOpponent() && !isFinished();
+    }
+
     public Match joinedBy(String player) {
         if (!isAwaitingOpponent()) throw new IllegalStateException("Match already has an opponent");
         if (player.equals(white)) throw new IllegalArgumentException("Cannot join your own match");

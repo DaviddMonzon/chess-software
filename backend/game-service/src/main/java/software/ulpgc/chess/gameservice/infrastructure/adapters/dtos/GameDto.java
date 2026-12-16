@@ -2,6 +2,7 @@ package software.ulpgc.chess.gameservice.infrastructure.adapters.dtos;
 
 import software.ulpgc.chess.gameservice.architecture.model.Color;
 import software.ulpgc.chess.gameservice.architecture.model.GameOverview;
+import software.ulpgc.chess.gameservice.architecture.model.GameResult;
 import software.ulpgc.chess.gameservice.architecture.model.GameStatus;
 import software.ulpgc.chess.gameservice.architecture.model.Piece;
 
@@ -10,9 +11,9 @@ import java.util.Map;
 
 import static java.util.stream.Collectors.toMap;
 
-public record GameDto(List<MoveDto> moves, Map<String, Piece> board, Color turn, GameStatus status) {
+public record GameDto(List<MoveDto> moves, Map<String, Piece> board, Color turn, GameStatus status, GameResult result) {
     public static GameDto of(GameOverview overview) {
-        return new GameDto(movesOf(overview), boardOf(overview), overview.turn(), overview.status());
+        return new GameDto(movesOf(overview), boardOf(overview), overview.turn(), overview.status(), GameResult.of(overview.status(), overview.turn()));
     }
 
     private static List<MoveDto> movesOf(GameOverview overview) {

@@ -1,6 +1,7 @@
 package software.ulpgc.chess.matchservice.architecture.usecases;
 
 import org.junit.jupiter.api.Test;
+import software.ulpgc.chess.matchservice.architecture.model.GameResult;
 import software.ulpgc.chess.matchservice.architecture.model.Match;
 import software.ulpgc.chess.matchservice.infrastructure.adapters.persistence.InMemoryMatchStore;
 
@@ -26,5 +27,11 @@ public class RetrieveWaitingMatchesUseCaseTest {
         store.save(older);
         store.save(Match.of("m3", "g3", "dave", LocalDate.of(2026, 12, 4)).joinedBy("erin"));
         assertEquals(List.of(older, newer), retrieveWaitingMatches.execute());
+    }
+
+    @Test
+    void cancelledMatchesAreNotWaiting() {
+        store.save(Match.of("m1", "g1", "alice", LocalDate.of(2026, 12, 3)).finishedWith(GameResult.Aborted));
+        assertEquals(List.of(), retrieveWaitingMatches.execute());
     }
 }

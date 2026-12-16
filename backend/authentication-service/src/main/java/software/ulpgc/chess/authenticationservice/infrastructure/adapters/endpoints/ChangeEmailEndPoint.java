@@ -21,8 +21,9 @@ public class ChangeEmailEndPoint implements Handler {
 
     @Override
     public void handle(Context context) {
+        String token = BearerToken.of(context.header("Authorization"));
         EmailChangeDto change = emailChangeOf(context);
-        Account account = useCase.execute(BearerToken.of(context.header("Authorization")), change.requiredPassword(), change.requiredEmail());
+        Account account = useCase.execute(token, change.requiredPassword(), change.requiredEmail());
         context.contentType(APPLICATION_JSON).result(new Gson().toJson(Map.of("nickname", account.nickname(), "email", account.email())));
     }
 

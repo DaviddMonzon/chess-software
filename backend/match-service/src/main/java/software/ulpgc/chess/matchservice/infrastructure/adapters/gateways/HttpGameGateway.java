@@ -4,36 +4,29 @@ import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import software.ulpgc.chess.matchservice.architecture.model.Color;
 import software.ulpgc.chess.matchservice.architecture.model.GameOverview;
+import software.ulpgc.chess.matchservice.architecture.model.GameResult;
 import software.ulpgc.chess.matchservice.architecture.model.Match;
 import software.ulpgc.chess.matchservice.architecture.model.Move;
 import software.ulpgc.chess.matchservice.architecture.ports.GameGateway;
 import software.ulpgc.chess.matchservice.architecture.usecases.GameOverException;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.net.URI;
 import java.net.URLEncoder;
-import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
-import java.time.Duration;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class HttpGameGateway implements GameGateway {
-    private static final Duration TIMEOUT = Duration.ofSeconds(5);
     private static final String SERVICE_KEY_HEADER = "Service-Key";
-    private final String url;
+    private final HttpServiceClient client;
     private final String serviceKey;
-    private final HttpClient client;
 
     public HttpGameGateway(String url, String serviceKey) {
-        this.url = url;
+        this.client = new HttpServiceClient("Game", url);
         this.serviceKey = serviceKey;
-        this.client = HttpClient.newHttpClient();
     }
 
     @Override
@@ -44,7 +37,11 @@ public class HttpGameGateway implements GameGateway {
     @Override
     public GameOverview overview(String gameId) {
         JsonObject game = new Gson().fromJson(send(get("/v1/games/" + gameId)), JsonObject.class);
-        return new GameOverview(Color.valueOf(game.get("turn").getAsString()), game.get("status").getAsString(), game.getAsJsonArray("moves").size());
+        return new GameOverview(Color.valueOf(game.get("turn").getAsString()), game.getAsJsonArray("moves").size(), resultOf(game.get("result").getAsString()));
+    }
+
+    private static Optional<GameResult> resultOf(String result) {
+        return Optional.of(result).filter(value -> !value.equals("Unfinished")).map(GameResult::valueOf);
     }
 
     @Override
@@ -73,11 +70,11 @@ public class HttpGameGateway implements GameGateway {
     }
 
     private HttpRequest get(String path) {
-        return HttpRequest.newBuilder(URI.create(url + path)).timeout(TIMEOUT).header(SERVICE_KEY_HEADER, serviceKey).GET().build();
+        return client.request(path).header(SERVICE_KEY_HEADER, serviceKey).GET().build();
     }
 
     private HttpRequest post(String path, String body) {
-        return HttpRequest.newBuilder(URI.create(url + path)).timeout(TIMEOUT).header(SERVICE_KEY_HEADER, serviceKey).POST(HttpRequest.BodyPublishers.ofString(body)).build();
+        return client.request(path).header(SERVICE_KEY_HEADER, serviceKey).POST(HttpRequest.BodyPublishers.ofString(body)).build();
     }
 
     private String bodyOf(Move move) {
@@ -85,25 +82,14 @@ public class HttpGameGateway implements GameGateway {
     }
 
     private String send(HttpRequest request) {
-        try {
-            return checked(client.send(request, HttpResponse.BodyHandlers.ofString()));
-        } catch (IOException e) {
-            throw unavailable(e);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw unavailable(new IOException(e));
-        }
+        return checked(client.send(request));
     }
 
     private String checked(HttpResponse<String> response) {
         if (response.statusCode() == 400) throw new IllegalArgumentException(field("error", response.body()));
         if (response.statusCode() == 409) throw new GameOverException();
-        if (response.statusCode() >= 300) throw unavailable(new IOException("Game service answered " + response.statusCode()));
+        if (response.statusCode() >= 300) throw client.unavailable(response.statusCode());
         return response.body();
-    }
-
-    private static UncheckedIOException unavailable(IOException cause) {
-        return new UncheckedIOException("Game service unavailable", cause);
     }
 
     private String field(String name, String json) {

@@ -57,8 +57,21 @@ public class ResignMatchUseCaseTest {
     }
 
     @Test
-    void cannotResignWhileAwaitingOpponent() {
-        assertThrows(AwaitingOpponentException.class, () -> resignMatch.execute(id, "alice"));
+    void resigningWhileAwaitingOpponentCancelsTheMatch() {
+        assertEquals("Aborted", resignMatch.execute(id, "alice"));
+        assertEquals(Optional.of(GameResult.Aborted), store.load(id).orElseThrow().result());
+        assertEquals(List.of(), players.recorded());
+    }
+
+    @Test
+    void onlyTheCreatorCanCancelAMatchAwaitingOpponent() {
+        assertThrows(NotAPlayerException.class, () -> resignMatch.execute(id, "bob"));
+    }
+
+    @Test
+    void cancelledMatchCannotBeCancelledAgain() {
+        resignMatch.execute(id, "alice");
+        assertThrows(GameOverException.class, () -> resignMatch.execute(id, "alice"));
     }
 
     @Test

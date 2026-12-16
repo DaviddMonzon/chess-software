@@ -1,6 +1,8 @@
 package software.ulpgc.chess.matchservice.architecture.model;
 
-public record GameOverview(Color turn, String status, int moveCount) {
+import java.util.Optional;
+
+public record GameOverview(Color turn, int moveCount, Optional<GameResult> result) {
     public boolean hasMoves() {
         return moveCount > 0;
     }

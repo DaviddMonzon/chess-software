@@ -17,8 +17,9 @@ public class ChangePasswordEndPoint implements Handler {
 
     @Override
     public void handle(Context context) {
+        String token = BearerToken.of(context.header("Authorization"));
         PasswordChangeDto change = passwordChangeOf(context);
-        useCase.execute(BearerToken.of(context.header("Authorization")), change.requiredCurrentPassword(), change.toNewPassword());
+        useCase.execute(token, change.requiredCurrentPassword(), change.toNewPassword());
         context.status(204);
     }
 

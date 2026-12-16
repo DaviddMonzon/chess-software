@@ -5,6 +5,9 @@ import com.google.gson.JsonParseException;
 import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
+import io.javalin.router.EndpointNotFound;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import software.ulpgc.chess.playerservice.architecture.ports.PlayerStore;
 import software.ulpgc.chess.playerservice.architecture.usecases.CreatePlayerUseCase;
 import software.ulpgc.chess.playerservice.architecture.usecases.PlayerAlreadyExistsException;
@@ -26,25 +29,43 @@ import java.util.Map;
 import static io.javalin.http.ContentType.APPLICATION_JSON;
 
 public class Main {
+    private static final Logger LOGGER = LoggerFactory.getLogger(Main.class);
+
     static void main() throws SQLException {
         PlayerStore store = new SqlitePlayerStore(new File("players.db"));
-        Javalin.create(config -> init(config, store, setting("SERVICE_KEY", "local-service-key"))).start(Integer.parseInt(setting("PORT", "8084")));
+        Javalin.create(config -> init(config, store, serviceKey())).start(Integer.parseInt(setting("PORT", "8084")));
+    }
+
+    private static String serviceKey() {
+        if (!System.getenv().containsKey("SERVICE_KEY")) LOGGER.warn("SERVICE_KEY is not set: using the default key, which must not be used in production");
+        return setting("SERVICE_KEY", "local-service-key");
     }
 
     private static String setting(String name, String defaultValue) {
         return System.getenv().getOrDefault(name, defaultValue);
     }
 
-    private static void init(JavalinConfig config, PlayerStore store, String serviceKey) {
+    static void init(JavalinConfig config, PlayerStore store, String serviceKey) {
         config.routes.post("/v1/players", new InternalEndPoint(serviceKey, new CreatePlayerEndPoint(new CreatePlayerUseCase(store))));
         config.routes.get("/v1/players/{nickname}", new RetrievePlayerEndPoint(new RetrievePlayerUseCase(store)));
         config.routes.post("/v1/results", new InternalEndPoint(serviceKey, new RecordResultEndPoint(new RecordResultUseCase(store))));
+        handleErrors(config);
+    }
+
+    private static void handleErrors(JavalinConfig config) {
         config.routes.exception(IllegalArgumentException.class, (exception, context) -> error(context, 400, exception.getMessage()));
-        config.routes.exception(InvalidServiceKeyException.class, (exception, context) -> error(context, 401, exception.getMessage()));
         config.routes.exception(JsonParseException.class, (exception, context) -> error(context, 400, "Invalid JSON"));
+        config.routes.exception(InvalidServiceKeyException.class, (exception, context) -> error(context, 401, exception.getMessage()));
         config.routes.exception(PlayerNotFoundException.class, (exception, context) -> error(context, 404, exception.getMessage()));
+        config.routes.exception(EndpointNotFound.class, (exception, context) -> error(context, 404, exception.getMessage()));
         config.routes.exception(PlayerAlreadyExistsException.class, (exception, context) -> error(context, 409, exception.getMessage()));
         config.routes.exception(ResultAlreadyRecordedException.class, (exception, context) -> error(context, 409, exception.getMessage()));
+        config.routes.exception(Exception.class, Main::unexpectedError);
+    }
+
+    private static void unexpectedError(Exception exception, Context context) {
+        LOGGER.error("Unexpected error", exception);
+        error(context, 500, "Internal server error");
     }
 
     private static void error(Context context, int status, String message) {

@@ -17,7 +17,9 @@ public class JoinMatchUseCase {
         if (!players.exists(black)) throw new PlayerNotFoundException(black);
         synchronized (store) {
             Match match = store.load(id).orElseThrow(() -> new MatchNotFoundException(id));
+            if (match.isFinished()) throw new GameOverException();
             if (!match.isAwaitingOpponent()) throw new MatchFullException();
+            if (match.white().equals(black)) throw new OwnMatchException();
             store.save(match.joinedBy(black));
         }
     }
