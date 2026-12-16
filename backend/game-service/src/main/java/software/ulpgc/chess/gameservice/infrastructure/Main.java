@@ -50,7 +50,7 @@ public class Main {
         return System.getenv().getOrDefault(name, defaultValue);
     }
 
-    private static void init(JavalinConfig config, GameStore store, String serviceKey) {
+    static void init(JavalinConfig config, GameStore store, String serviceKey) {
         config.routes.post("/v1/games", new InternalEndPoint(serviceKey, new CreateGameEndPoint(new CreateGameUseCase(store))));
         config.routes.get("/v1/games/{id}", new RetrieveGameEndPoint(new RetrieveGameUseCase(store)));
         config.routes.get("/v1/games/{id}/scoresheet", new InternalEndPoint(serviceKey, new RetrieveScoresheetEndPoint(new RetrieveScoresheetUseCase(store))));
