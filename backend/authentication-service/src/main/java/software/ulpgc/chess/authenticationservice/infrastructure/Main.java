@@ -8,6 +8,7 @@ import io.javalin.http.Context;
 import io.javalin.router.EndpointNotFound;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.postgresql.ds.PGSimpleDataSource;
 import software.ulpgc.chess.authenticationservice.architecture.ports.AccountStore;
 import software.ulpgc.chess.authenticationservice.architecture.ports.PasswordHasher;
 import software.ulpgc.chess.authenticationservice.architecture.ports.SessionStore;
@@ -31,12 +32,13 @@ import software.ulpgc.chess.authenticationservice.infrastructure.adapters.endpoi
 import software.ulpgc.chess.authenticationservice.infrastructure.adapters.endpoints.LogOutEndPoint;
 import software.ulpgc.chess.authenticationservice.infrastructure.adapters.endpoints.RetrieveSessionEndPoint;
 import software.ulpgc.chess.authenticationservice.infrastructure.adapters.hashing.Pbkdf2PasswordHasher;
-import software.ulpgc.chess.authenticationservice.infrastructure.adapters.persistence.SqliteAccountStore;
-import software.ulpgc.chess.authenticationservice.infrastructure.adapters.persistence.SqliteSessionStore;
+import software.ulpgc.chess.authenticationservice.infrastructure.adapters.persistence.PostgresAccountStore;
+import software.ulpgc.chess.authenticationservice.infrastructure.adapters.persistence.PostgresSessionStore;
 
-import java.io.File;
+import javax.sql.DataSource;
 import java.sql.SQLException;
 import java.util.Map;
+import java.util.Optional;
 
 import static io.javalin.http.ContentType.APPLICATION_JSON;
 
@@ -44,14 +46,22 @@ public class Main {
     private static final Logger LOGGER = LoggerFactory.getLogger(Main.class);
 
     static void main() throws SQLException {
-        File database = new File("authentication.db");
-        AccountStore accounts = new SqliteAccountStore(database);
-        SessionStore sessions = new SqliteSessionStore(database);
-        Javalin.create(config -> init(config, accounts, sessions, new Pbkdf2PasswordHasher())).start(port());
+        DataSource database = database("authentication");
+        AccountStore accounts = new PostgresAccountStore(database);
+        SessionStore sessions = new PostgresSessionStore(database);
+        Javalin.create(config -> init(config, accounts, sessions, new Pbkdf2PasswordHasher())).start(Integer.parseInt(setting("PORT", "8083")));
     }
 
-    private static int port() {
-        return Integer.parseInt(System.getenv().getOrDefault("PORT", "8083"));
+    private static String setting(String name, String defaultValue) {
+        return System.getenv().getOrDefault(name, defaultValue);
+    }
+
+    private static DataSource database(String name) {
+        PGSimpleDataSource database = new PGSimpleDataSource();
+        database.setURL(setting("DATABASE_URL", "jdbc:postgresql://localhost:5432/" + name));
+        database.setUser(setting("DATABASE_USER", name));
+        database.setPassword(Optional.ofNullable(System.getenv("DATABASE_PASSWORD")).orElseThrow(() -> new IllegalStateException("DATABASE_PASSWORD is not set")));
+        return database;
     }
 
     static void init(JavalinConfig config, AccountStore accounts, SessionStore sessions, PasswordHasher hasher) {
