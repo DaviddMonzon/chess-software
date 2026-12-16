@@ -5,6 +5,9 @@ import com.google.gson.JsonParseException;
 import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
+import io.javalin.router.EndpointNotFound;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import software.ulpgc.chess.authenticationservice.architecture.ports.AccountStore;
 import software.ulpgc.chess.authenticationservice.architecture.ports.PasswordHasher;
 import software.ulpgc.chess.authenticationservice.architecture.ports.SessionStore;
@@ -38,6 +41,8 @@ import java.util.Map;
 import static io.javalin.http.ContentType.APPLICATION_JSON;
 
 public class Main {
+    private static final Logger LOGGER = LoggerFactory.getLogger(Main.class);
+
     static void main() throws SQLException {
         File database = new File("authentication.db");
         AccountStore accounts = new SqliteAccountStore(database);
@@ -67,7 +72,14 @@ public class Main {
         config.routes.exception(InvalidSessionException.class, (exception, context) -> error(context, 401, exception.getMessage()));
         config.routes.exception(IncorrectPasswordException.class, (exception, context) -> error(context, 403, exception.getMessage()));
         config.routes.exception(AccountAlreadyExistsException.class, (exception, context) -> error(context, 409, exception.getMessage()));
+        config.routes.exception(EndpointNotFound.class, (exception, context) -> error(context, 404, exception.getMessage()));
         config.routes.exception(EmailAlreadyInUseException.class, (exception, context) -> error(context, 409, exception.getMessage()));
+        config.routes.exception(Exception.class, Main::unexpectedError);
+    }
+
+    private static void unexpectedError(Exception exception, Context context) {
+        LOGGER.error("Unexpected error", exception);
+        error(context, 500, "Internal server error");
     }
 
     private static void error(Context context, int status, String message) {
