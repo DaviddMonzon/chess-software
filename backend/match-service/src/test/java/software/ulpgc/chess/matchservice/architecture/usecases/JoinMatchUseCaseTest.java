@@ -28,6 +28,12 @@ public class JoinMatchUseCaseTest {
     }
 
     @Test
+    void cannotJoinACancelledMatch() {
+        new ResignMatchUseCase(store, new FakeGameGateway(Color.White), new MatchCompletion(store, players)).execute(id, "alice");
+        assertThrows(GameOverException.class, () -> joinMatch.execute(id, "bob"));
+    }
+
+    @Test
     void cannotJoinYourOwnMatch() {
         assertThrows(OwnMatchException.class, () -> joinMatch.execute(id, "alice"));
     }
