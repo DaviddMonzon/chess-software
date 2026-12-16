@@ -71,7 +71,7 @@ public class Main {
         return System.getenv().getOrDefault(name, defaultValue);
     }
 
-    private static void init(JavalinConfig config, MatchStore store, GameGateway games, PlayerGateway players, HttpAuthenticationGateway authentication) {
+    static void init(JavalinConfig config, MatchStore store, GameGateway games, PlayerGateway players, HttpAuthenticationGateway authentication) {
         MatchCompletion completion = new MatchCompletion(store, players);
         config.routes.post("/v1/matches", new AuthenticatedEndPoint(authentication, new CreateMatchEndPoint(new CreateMatchUseCase(store, games, players))));
         config.routes.get("/v1/matches/waiting", new RetrieveWaitingMatchesEndPoint(new RetrieveWaitingMatchesUseCase(store)));
