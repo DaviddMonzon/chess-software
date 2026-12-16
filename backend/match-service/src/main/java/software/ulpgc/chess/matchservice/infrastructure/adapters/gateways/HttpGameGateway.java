@@ -14,6 +14,8 @@ import java.net.URLEncoder;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -60,7 +62,7 @@ public class HttpGameGateway implements GameGateway {
     }
 
     private static String tagsOf(Match match) {
-        return Stream.of(Optional.of("white=" + encoded(match.white())), match.black().map(black -> "black=" + encoded(black)), Optional.of("date=" + match.date()))
+        return Stream.of(Optional.of("white=" + encoded(match.white())), match.black().map(black -> "black=" + encoded(black)), Optional.of("date=" + LocalDate.ofInstant(match.createdAt(), ZoneOffset.UTC)))
                 .flatMap(Optional::stream)
                 .collect(Collectors.joining("&"));
     }

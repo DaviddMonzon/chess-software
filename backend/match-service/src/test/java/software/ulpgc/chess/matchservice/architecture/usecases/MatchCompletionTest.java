@@ -8,7 +8,7 @@ import software.ulpgc.chess.matchservice.architecture.model.Match;
 import software.ulpgc.chess.matchservice.infrastructure.adapters.persistence.InMemoryMatchStore;
 
 import java.io.UncheckedIOException;
-import java.time.LocalDate;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,7 +19,7 @@ public class MatchCompletionTest {
     private final InMemoryMatchStore store = new InMemoryMatchStore();
     private final FakePlayerGateway players = new FakePlayerGateway();
     private final MatchCompletion completion = new MatchCompletion(store, players);
-    private final Match match = Match.of("m1", "g1", "alice", LocalDate.now()).joinedBy("bob");
+    private final Match match = Match.of("m1", "g1", "alice", Instant.now()).joinedBy("bob");
 
     @Test
     void finishedGameStoresTheResultAndRecordsIt() {

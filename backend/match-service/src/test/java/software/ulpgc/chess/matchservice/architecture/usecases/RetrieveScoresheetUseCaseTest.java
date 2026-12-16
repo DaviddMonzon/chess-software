@@ -16,12 +16,12 @@ public class RetrieveScoresheetUseCaseTest {
     @Test
     void scoresheetIsAskedWithThePlayersAndTheDateOfTheMatch() {
         new JoinMatchUseCase(store, new FakePlayerGateway()).execute(id, "bob");
-        assertEquals("alice bob " + store.load(id).orElseThrow().date(), retrieveScoresheet.execute(id));
+        assertEquals("alice bob " + store.load(id).orElseThrow().createdAt(), retrieveScoresheet.execute(id));
     }
 
     @Test
     void matchWithoutOpponentHasAnUnknownBlackPlayer() {
-        assertEquals("alice ? " + store.load(id).orElseThrow().date(), retrieveScoresheet.execute(id));
+        assertEquals("alice ? " + store.load(id).orElseThrow().createdAt(), retrieveScoresheet.execute(id));
     }
 
     @Test

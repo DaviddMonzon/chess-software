@@ -13,7 +13,7 @@ import software.ulpgc.chess.matchservice.architecture.model.Move;
 import software.ulpgc.chess.matchservice.architecture.usecases.GameOverException;
 
 import java.io.UncheckedIOException;
-import java.time.LocalDate;
+import java.time.Instant;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -78,13 +78,13 @@ public class HttpGameGatewayTest {
 
     @Test
     void scoresheetIsAskedWithThePlayersAndTheDateOfTheMatch() {
-        Match match = Match.of("m1", "g1", "alice", LocalDate.of(2026, 12, 15)).joinedBy("bob smith");
+        Match match = Match.of("m1", "g1", "alice", Instant.parse("2026-12-15T10:00:00Z")).joinedBy("bob smith");
         assertEquals("white=alice&black=bob+smith&date=2026-12-15", gateway.scoresheet(match));
     }
 
     @Test
     void scoresheetOfAMatchWithoutOpponentHasNoBlackPlayer() {
-        assertEquals("white=alice&date=2026-12-15", gateway.scoresheet(Match.of("m1", "g1", "alice", LocalDate.of(2026, 12, 15))));
+        assertEquals("white=alice&date=2026-12-15", gateway.scoresheet(Match.of("m1", "g1", "alice", Instant.parse("2026-12-15T10:00:00Z"))));
     }
 
     @Test
