@@ -39,6 +39,13 @@ public class GameStatusDetectorTest {
         assertEquals(Stalemate, new GameStatusDetector(stalemate).status());
     }
 
+    @Test
+    void detectsInsufficientMaterial() {
+        Position kingAgainstKing = new Position(new Board(Map.of(
+                Square.at("e1"), WhiteKing, Square.at("e8"), BlackKing)), new State(Black, Set.of()));
+        assertEquals(InsufficientMaterial, new GameStatusDetector(kingAgainstKing).status());
+    }
+
     private static Position play(String... moves) {
         return Arrays.stream(moves)
                 .map(move -> Move.of(move.substring(0, 2), move.substring(2)))

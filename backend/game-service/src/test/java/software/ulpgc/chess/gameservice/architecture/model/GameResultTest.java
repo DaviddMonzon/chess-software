@@ -26,6 +26,11 @@ public class GameResultTest {
     }
 
     @Test
+    void insufficientMaterialIsADraw() {
+        assertEquals(Draw, GameResult.of(GameStatus.InsufficientMaterial, White));
+    }
+
+    @Test
     void gameInProgressIsUnfinished() {
         assertEquals(Unfinished, GameResult.of(GameStatus.Ongoing, White));
         assertEquals(Unfinished, GameResult.of(GameStatus.Check, Black));

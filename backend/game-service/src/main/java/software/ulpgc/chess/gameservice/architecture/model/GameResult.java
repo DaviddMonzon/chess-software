@@ -8,7 +8,7 @@ public enum GameResult {
             case Checkmate -> turn == Color.White ? BlackWins : WhiteWins;
             case WhiteResigned -> BlackWins;
             case BlackResigned -> WhiteWins;
-            case Stalemate -> Draw;
+            case Stalemate, InsufficientMaterial -> Draw;
             case Ongoing, Check -> Unfinished;
         };
     }

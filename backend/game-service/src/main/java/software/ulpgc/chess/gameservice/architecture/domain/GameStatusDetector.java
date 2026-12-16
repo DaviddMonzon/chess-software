@@ -13,6 +13,10 @@ public class GameStatusDetector {
     }
 
     public GameStatus status() {
+        return new InsufficientMaterial(position.board()).exists() ? GameStatus.InsufficientMaterial : statusOfPlay();
+    }
+
+    private GameStatus statusOfPlay() {
         return hasLegalMoves() ? statusWithMoves() : statusWithoutMoves();
     }
 
