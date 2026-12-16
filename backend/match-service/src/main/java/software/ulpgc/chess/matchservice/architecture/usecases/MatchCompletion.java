@@ -17,7 +17,7 @@ public class MatchCompletion {
 
     public Match completeIfOver(Match match, GameOverview game) {
         if (match.isFinished()) return match;
-        return GameResult.of(game).map(result -> complete(match, result)).orElse(match);
+        return game.result().map(result -> complete(match, result)).orElse(match);
     }
 
     public Match complete(Match match, GameResult result) {

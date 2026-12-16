@@ -7,6 +7,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.matchservice.architecture.model.Color;
 import software.ulpgc.chess.matchservice.architecture.model.GameOverview;
+import software.ulpgc.chess.matchservice.architecture.model.GameResult;
 import software.ulpgc.chess.matchservice.architecture.model.Match;
 import software.ulpgc.chess.matchservice.architecture.model.Move;
 import software.ulpgc.chess.matchservice.architecture.usecases.GameOverException;
@@ -24,7 +25,8 @@ public class HttpGameGatewayTest {
             if (!"secret".equals(context.header("Service-Key"))) throw new UnauthorizedResponse();
         });
         config.routes.post("/v1/games", context -> context.status(201).result("{\"id\":\"g1\"}"));
-        config.routes.get("/v1/games/g1", context -> context.result("{\"moves\":[{\"from\":\"e2\",\"to\":\"e4\"}],\"turn\":\"Black\",\"status\":\"Ongoing\"}"));
+        config.routes.get("/v1/games/g1", context -> context.result("{\"moves\":[{\"from\":\"e2\",\"to\":\"e4\"}],\"turn\":\"Black\",\"status\":\"Ongoing\",\"result\":\"Unfinished\"}"));
+        config.routes.get("/v1/games/mate", context -> context.result("{\"moves\":[{\"from\":\"f2\",\"to\":\"f3\"}],\"turn\":\"White\",\"status\":\"Checkmate\",\"result\":\"BlackWins\"}"));
         config.routes.post("/v1/games/g1/moves", HttpGameGatewayTest::answerMove);
         config.routes.post("/v1/games/g1/resignation", context -> context.result("{\"status\":\"BlackResigned\"}"));
         config.routes.get("/v1/games/g1/scoresheet", context -> context.result(context.queryString()));
@@ -49,7 +51,12 @@ public class HttpGameGatewayTest {
 
     @Test
     void overviewIsReadFromTheGame() {
-        assertEquals(new GameOverview(Color.Black, "Ongoing", 1), gateway.overview("g1"));
+        assertEquals(new GameOverview(Color.Black, 1, Optional.empty()), gateway.overview("g1"));
+    }
+
+    @Test
+    void resultOfAFinishedGameIsRead() {
+        assertEquals(Optional.of(GameResult.BlackWins), gateway.overview("mate").result());
     }
 
     @Test

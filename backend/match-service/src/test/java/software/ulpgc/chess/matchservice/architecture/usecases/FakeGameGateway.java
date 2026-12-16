@@ -2,9 +2,12 @@ package software.ulpgc.chess.matchservice.architecture.usecases;
 
 import software.ulpgc.chess.matchservice.architecture.model.Color;
 import software.ulpgc.chess.matchservice.architecture.model.GameOverview;
+import software.ulpgc.chess.matchservice.architecture.model.GameResult;
 import software.ulpgc.chess.matchservice.architecture.model.Match;
 import software.ulpgc.chess.matchservice.architecture.model.Move;
 import software.ulpgc.chess.matchservice.architecture.ports.GameGateway;
+
+import java.util.Optional;
 
 public class FakeGameGateway implements GameGateway {
     private final String moveStatus;
@@ -36,7 +39,17 @@ public class FakeGameGateway implements GameGateway {
 
     @Override
     public GameOverview overview(String gameId) {
-        return new GameOverview(turn, status, moveCount);
+        return new GameOverview(turn, moveCount, resultOf(status));
+    }
+
+    private Optional<GameResult> resultOf(String status) {
+        return switch (status) {
+            case "Checkmate" -> Optional.of(turn == Color.White ? GameResult.BlackWins : GameResult.WhiteWins);
+            case "Stalemate", "InsufficientMaterial" -> Optional.of(GameResult.Draw);
+            case "WhiteResigned" -> Optional.of(GameResult.BlackWins);
+            case "BlackResigned" -> Optional.of(GameResult.WhiteWins);
+            default -> Optional.empty();
+        };
     }
 
     @Override

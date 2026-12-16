@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import software.ulpgc.chess.matchservice.architecture.model.Color;
 import software.ulpgc.chess.matchservice.architecture.model.GameOverview;
+import software.ulpgc.chess.matchservice.architecture.model.GameResult;
 import software.ulpgc.chess.matchservice.architecture.model.Match;
 import software.ulpgc.chess.matchservice.architecture.model.Move;
 import software.ulpgc.chess.matchservice.architecture.ports.GameGateway;
@@ -36,7 +37,11 @@ public class HttpGameGateway implements GameGateway {
     @Override
     public GameOverview overview(String gameId) {
         JsonObject game = new Gson().fromJson(send(get("/v1/games/" + gameId)), JsonObject.class);
-        return new GameOverview(Color.valueOf(game.get("turn").getAsString()), game.get("status").getAsString(), game.getAsJsonArray("moves").size());
+        return new GameOverview(Color.valueOf(game.get("turn").getAsString()), game.getAsJsonArray("moves").size(), resultOf(game.get("result").getAsString()));
+    }
+
+    private static Optional<GameResult> resultOf(String result) {
+        return Optional.of(result).filter(value -> !value.equals("Unfinished")).map(GameResult::valueOf);
     }
 
     @Override
