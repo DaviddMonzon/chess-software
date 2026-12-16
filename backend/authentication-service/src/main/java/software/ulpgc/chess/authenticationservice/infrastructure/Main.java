@@ -54,7 +54,7 @@ public class Main {
         return Integer.parseInt(System.getenv().getOrDefault("PORT", "8083"));
     }
 
-    private static void init(JavalinConfig config, AccountStore accounts, SessionStore sessions, PasswordHasher hasher) {
+    static void init(JavalinConfig config, AccountStore accounts, SessionStore sessions, PasswordHasher hasher) {
         config.routes.post("/v1/accounts", new CreateAccountEndPoint(new CreateAccountUseCase(accounts, hasher)));
         config.routes.put("/v1/accounts/current/password", new ChangePasswordEndPoint(new ChangePasswordUseCase(accounts, sessions, hasher)));
         config.routes.put("/v1/accounts/current/email", new ChangeEmailEndPoint(new ChangeEmailUseCase(accounts, sessions, hasher)));
