@@ -8,6 +8,7 @@ import io.javalin.http.Context;
 import io.javalin.router.EndpointNotFound;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.postgresql.ds.PGSimpleDataSource;
 import software.ulpgc.chess.playerservice.architecture.ports.PlayerStore;
 import software.ulpgc.chess.playerservice.architecture.usecases.CreatePlayerUseCase;
 import software.ulpgc.chess.playerservice.architecture.usecases.PlayerAlreadyExistsException;
@@ -20,11 +21,12 @@ import software.ulpgc.chess.playerservice.infrastructure.adapters.endpoints.Inva
 import software.ulpgc.chess.playerservice.infrastructure.adapters.endpoints.CreatePlayerEndPoint;
 import software.ulpgc.chess.playerservice.infrastructure.adapters.endpoints.RecordResultEndPoint;
 import software.ulpgc.chess.playerservice.infrastructure.adapters.endpoints.RetrievePlayerEndPoint;
-import software.ulpgc.chess.playerservice.infrastructure.adapters.persistence.SqlitePlayerStore;
+import software.ulpgc.chess.playerservice.infrastructure.adapters.persistence.PostgresPlayerStore;
 
-import java.io.File;
+import javax.sql.DataSource;
 import java.sql.SQLException;
 import java.util.Map;
+import java.util.Optional;
 
 import static io.javalin.http.ContentType.APPLICATION_JSON;
 
@@ -32,7 +34,7 @@ public class Main {
     private static final Logger LOGGER = LoggerFactory.getLogger(Main.class);
 
     static void main() throws SQLException {
-        PlayerStore store = new SqlitePlayerStore(new File("players.db"));
+        PlayerStore store = new PostgresPlayerStore(database("players"));
         Javalin.create(config -> init(config, store, serviceKey())).start(Integer.parseInt(setting("PORT", "8084")));
     }
 
@@ -43,6 +45,14 @@ public class Main {
 
     private static String setting(String name, String defaultValue) {
         return System.getenv().getOrDefault(name, defaultValue);
+    }
+
+    private static DataSource database(String name) {
+        PGSimpleDataSource database = new PGSimpleDataSource();
+        database.setURL(setting("DATABASE_URL", "jdbc:postgresql://localhost:5432/" + name));
+        database.setUser(setting("DATABASE_USER", name));
+        database.setPassword(Optional.ofNullable(System.getenv("DATABASE_PASSWORD")).orElseThrow(() -> new IllegalStateException("DATABASE_PASSWORD is not set")));
+        return database;
     }
 
     static void init(JavalinConfig config, PlayerStore store, String serviceKey) {

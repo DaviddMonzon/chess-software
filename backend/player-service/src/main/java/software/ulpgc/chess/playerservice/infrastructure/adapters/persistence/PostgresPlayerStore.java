@@ -3,19 +3,19 @@ package software.ulpgc.chess.playerservice.infrastructure.adapters.persistence;
 import software.ulpgc.chess.playerservice.architecture.model.Player;
 import software.ulpgc.chess.playerservice.architecture.ports.PlayerStore;
 
-import java.io.File;
+import javax.sql.DataSource;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Optional;
 
-public class SqlitePlayerStore implements PlayerStore, AutoCloseable {
+public class PostgresPlayerStore implements PlayerStore {
+    private static final String CREATE_COLLATION = "CREATE COLLATION IF NOT EXISTS ignore_case (provider = icu, locale = 'und-u-ks-level2', deterministic = false)";
     private static final String CREATE_PLAYERS_TABLE = """
             CREATE TABLE IF NOT EXISTS players (
-                nickname TEXT PRIMARY KEY COLLATE NOCASE,
+                nickname TEXT COLLATE ignore_case PRIMARY KEY,
                 rating INTEGER NOT NULL,
                 peak_rating INTEGER NOT NULL,
                 wins INTEGER NOT NULL,
@@ -25,19 +25,21 @@ public class SqlitePlayerStore implements PlayerStore, AutoCloseable {
             """;
     private static final String CREATE_RESULTS_TABLE = "CREATE TABLE IF NOT EXISTS results (match_id TEXT PRIMARY KEY)";
     private static final String SELECT_BY_NICKNAME = "SELECT nickname, rating, peak_rating, wins, draws, losses FROM players WHERE nickname = ?";
-    private static final String INSERT_OR_REPLACE = "INSERT OR REPLACE INTO players (nickname, rating, peak_rating, wins, draws, losses) VALUES (?, ?, ?, ?, ?, ?)";
+    private static final String UPSERT = """
+            INSERT INTO players (nickname, rating, peak_rating, wins, draws, losses)
+            VALUES (?, ?, ?, ?, ?, ?)
+            ON CONFLICT (nickname) DO UPDATE SET rating = excluded.rating, peak_rating = excluded.peak_rating,
+                wins = excluded.wins, draws = excluded.draws, losses = excluded.losses
+            """;
     private static final String SELECT_RESULT = "SELECT 1 FROM results WHERE match_id = ?";
     private static final String INSERT_RESULT = "INSERT INTO results (match_id) VALUES (?)";
 
-    private final Connection connection;
+    private final DataSource database;
 
-    public SqlitePlayerStore(File file) throws SQLException {
-        this.connection = DriverManager.getConnection("jdbc:sqlite:" + file.getPath());
-        createTables();
-    }
-
-    private void createTables() throws SQLException {
-        try (Statement statement = connection.createStatement()) {
+    public PostgresPlayerStore(DataSource database) throws SQLException {
+        this.database = database;
+        try (Connection connection = database.getConnection(); Statement statement = connection.createStatement()) {
+            statement.execute(CREATE_COLLATION);
             statement.execute(CREATE_PLAYERS_TABLE);
             statement.execute(CREATE_RESULTS_TABLE);
         }
@@ -45,7 +47,7 @@ public class SqlitePlayerStore implements PlayerStore, AutoCloseable {
 
     @Override
     public Optional<Player> load(String nickname) {
-        try (PreparedStatement statement = connection.prepareStatement(SELECT_BY_NICKNAME)) {
+        try (Connection connection = database.getConnection(); PreparedStatement statement = connection.prepareStatement(SELECT_BY_NICKNAME)) {
             statement.setString(1, nickname);
             try (ResultSet cursor = statement.executeQuery()) {
                 return cursor.next() ? Optional.of(playerFrom(cursor)) : Optional.empty();
@@ -62,15 +64,15 @@ public class SqlitePlayerStore implements PlayerStore, AutoCloseable {
 
     @Override
     public void save(Player player) {
-        try {
-            write(player);
+        try (Connection connection = database.getConnection()) {
+            write(connection, player);
         } catch (SQLException e) {
             throw new RuntimeException("Could not save player " + player.nickname(), e);
         }
     }
 
-    private void write(Player player) throws SQLException {
-        try (PreparedStatement statement = connection.prepareStatement(INSERT_OR_REPLACE)) {
+    private void write(Connection connection, Player player) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(UPSERT)) {
             statement.setString(1, player.nickname());
             statement.setInt(2, player.rating());
             statement.setInt(3, player.peakRating());
@@ -83,7 +85,7 @@ public class SqlitePlayerStore implements PlayerStore, AutoCloseable {
 
     @Override
     public boolean isRecorded(String matchId) {
-        try (PreparedStatement statement = connection.prepareStatement(SELECT_RESULT)) {
+        try (Connection connection = database.getConnection(); PreparedStatement statement = connection.prepareStatement(SELECT_RESULT)) {
             statement.setString(1, matchId);
             try (ResultSet cursor = statement.executeQuery()) {
                 return cursor.next();
@@ -95,45 +97,21 @@ public class SqlitePlayerStore implements PlayerStore, AutoCloseable {
 
     @Override
     public void record(String matchId, Player white, Player black) {
-        try {
+        try (Connection connection = database.getConnection()) {
             connection.setAutoCommit(false);
-            writeResult(matchId, white, black);
+            writeResult(connection, matchId, white, black);
             connection.commit();
         } catch (SQLException e) {
-            rollback();
             throw new RuntimeException("Could not record match " + matchId, e);
-        } finally {
-            enableAutoCommit();
         }
     }
 
-    private void writeResult(String matchId, Player white, Player black) throws SQLException {
+    private void writeResult(Connection connection, String matchId, Player white, Player black) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(INSERT_RESULT)) {
             statement.setString(1, matchId);
             statement.executeUpdate();
         }
-        write(white);
-        write(black);
-    }
-
-    private void rollback() {
-        try {
-            connection.rollback();
-        } catch (SQLException e) {
-            throw new RuntimeException("Could not roll back", e);
-        }
-    }
-
-    private void enableAutoCommit() {
-        try {
-            connection.setAutoCommit(true);
-        } catch (SQLException e) {
-            throw new RuntimeException("Could not restore auto-commit", e);
-        }
-    }
-
-    @Override
-    public void close() throws SQLException {
-        connection.close();
+        write(connection, white);
+        write(connection, black);
     }
 }
