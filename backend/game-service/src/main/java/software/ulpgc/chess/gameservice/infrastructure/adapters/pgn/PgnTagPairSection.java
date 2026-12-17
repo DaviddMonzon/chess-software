@@ -3,7 +3,6 @@ package software.ulpgc.chess.gameservice.infrastructure.adapters.pgn;
 import software.ulpgc.chess.gameservice.architecture.model.notation.Scoresheet;
 
 import java.time.format.DateTimeFormatter;
-import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
