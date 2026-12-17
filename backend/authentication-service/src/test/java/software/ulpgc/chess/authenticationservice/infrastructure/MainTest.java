@@ -89,6 +89,21 @@ public class MainTest {
     }
 
     @Test
+    void invalidTokenIsUnauthorizedBeforeReadingBrokenJson() throws Exception {
+        assertError(401, send("PUT", "/v1/accounts/current/password", "{", "Authorization", "Bearer nope"));
+        assertError(401, send("PUT", "/v1/accounts/current/email", "{", "Authorization", "Bearer nope"));
+        assertError(401, send("POST", "/v1/accounts/current/closure", "{", "Authorization", "Bearer nope"));
+    }
+
+    @Test
+    void loggingOutAnInvalidOrClosedSessionIsUnauthorized() throws Exception {
+        String token = logIn();
+        send("DELETE", "/v1/sessions/current", "", "Authorization", "Bearer " + token);
+        assertError(401, send("DELETE", "/v1/sessions/current", "", "Authorization", "Bearer " + token));
+        assertError(401, send("DELETE", "/v1/sessions/current", "", "Authorization", "Bearer nope"));
+    }
+
+    @Test
     void wrongCurrentPasswordIsForbidden() throws Exception {
         String body = "{\"currentPassword\":\"not the right password\",\"newPassword\":\"another long password\"}";
         assertError(403, send("PUT", "/v1/accounts/current/password", body, "Authorization", "Bearer " + logIn()));

@@ -3,22 +3,22 @@ package software.ulpgc.chess.authenticationservice.infrastructure.adapters.persi
 import software.ulpgc.chess.authenticationservice.architecture.model.Account;
 import software.ulpgc.chess.authenticationservice.architecture.ports.AccountStore;
 
-import java.io.File;
+import javax.sql.DataSource;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Optional;
 
-public class SqliteAccountStore implements AccountStore, AutoCloseable {
+public class PostgresAccountStore implements AccountStore {
+    private static final String CREATE_COLLATION = "CREATE COLLATION IF NOT EXISTS ignore_case (provider = icu, locale = 'und-u-ks-level2', deterministic = false)";
     private static final String CREATE_TABLE = """
             CREATE TABLE IF NOT EXISTS accounts (
-                nickname TEXT PRIMARY KEY COLLATE NOCASE,
-                email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                nickname TEXT COLLATE ignore_case PRIMARY KEY,
+                email TEXT COLLATE ignore_case NOT NULL UNIQUE,
                 password_hash TEXT NOT NULL,
-                closed INTEGER NOT NULL
+                closed BOOLEAN NOT NULL
             )
             """;
     private static final String SELECT_BY_NICKNAME = "SELECT nickname, email, password_hash, closed FROM accounts WHERE nickname = ?";
@@ -26,15 +26,12 @@ public class SqliteAccountStore implements AccountStore, AutoCloseable {
     private static final String INSERT = "INSERT INTO accounts (email, password_hash, closed, nickname) VALUES (?, ?, ?, ?)";
     private static final String UPDATE = "UPDATE accounts SET email = ?, password_hash = ?, closed = ? WHERE nickname = ?";
 
-    private final Connection connection;
+    private final DataSource database;
 
-    public SqliteAccountStore(File file) throws SQLException {
-        this.connection = DriverManager.getConnection("jdbc:sqlite:" + file.getPath());
-        createTable();
-    }
-
-    private void createTable() throws SQLException {
-        try (Statement statement = connection.createStatement()) {
+    public PostgresAccountStore(DataSource database) throws SQLException {
+        this.database = database;
+        try (Connection connection = database.getConnection(); Statement statement = connection.createStatement()) {
+            statement.execute(CREATE_COLLATION);
             statement.execute(CREATE_TABLE);
         }
     }
@@ -50,7 +47,7 @@ public class SqliteAccountStore implements AccountStore, AutoCloseable {
     }
 
     private Optional<Account> loadBy(String query, String value) {
-        try (PreparedStatement statement = connection.prepareStatement(query)) {
+        try (Connection connection = database.getConnection(); PreparedStatement statement = connection.prepareStatement(query)) {
             statement.setString(1, value);
             try (ResultSet cursor = statement.executeQuery()) {
                 return cursor.next() ? Optional.of(accountFrom(cursor)) : Optional.empty();
@@ -75,7 +72,7 @@ public class SqliteAccountStore implements AccountStore, AutoCloseable {
     }
 
     private void write(String query, Account account) {
-        try (PreparedStatement statement = connection.prepareStatement(query)) {
+        try (Connection connection = database.getConnection(); PreparedStatement statement = connection.prepareStatement(query)) {
             statement.setString(1, account.email());
             statement.setString(2, account.passwordHash());
             statement.setBoolean(3, account.closed());
@@ -84,10 +81,5 @@ public class SqliteAccountStore implements AccountStore, AutoCloseable {
         } catch (SQLException e) {
             throw new RuntimeException("Could not save account " + account.nickname(), e);
         }
-    }
-
-    @Override
-    public void close() throws SQLException {
-        connection.close();
     }
 }

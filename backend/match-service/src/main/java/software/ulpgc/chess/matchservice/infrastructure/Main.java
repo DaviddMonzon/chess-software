@@ -8,6 +8,7 @@ import io.javalin.http.Context;
 import io.javalin.router.EndpointNotFound;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.postgresql.ds.PGSimpleDataSource;
 import software.ulpgc.chess.matchservice.architecture.ports.GameGateway;
 import software.ulpgc.chess.matchservice.architecture.ports.MatchStore;
 import software.ulpgc.chess.matchservice.architecture.ports.PlayerGateway;
@@ -41,12 +42,13 @@ import software.ulpgc.chess.matchservice.infrastructure.adapters.gateways.HttpAu
 import software.ulpgc.chess.matchservice.infrastructure.adapters.gateways.HttpGameGateway;
 import software.ulpgc.chess.matchservice.infrastructure.adapters.gateways.HttpPlayerGateway;
 import software.ulpgc.chess.matchservice.infrastructure.adapters.gateways.InvalidSessionException;
-import software.ulpgc.chess.matchservice.infrastructure.adapters.persistence.SqliteMatchStore;
+import software.ulpgc.chess.matchservice.infrastructure.adapters.persistence.PostgresMatchStore;
 
-import java.io.File;
+import javax.sql.DataSource;
 import java.io.UncheckedIOException;
 import java.sql.SQLException;
 import java.util.Map;
+import java.util.Optional;
 
 import static io.javalin.http.ContentType.APPLICATION_JSON;
 
@@ -54,7 +56,7 @@ public class Main {
     private static final Logger LOGGER = LoggerFactory.getLogger(Main.class);
 
     static void main() throws SQLException {
-        MatchStore store = new SqliteMatchStore(new File("matches.db"));
+        MatchStore store = new PostgresMatchStore(database("matches"));
         String serviceKey = serviceKey();
         GameGateway games = new HttpGameGateway(setting("GAME_SERVICE_URL", "http://localhost:8080"), serviceKey);
         PlayerGateway players = new HttpPlayerGateway(setting("PLAYER_SERVICE_URL", "http://localhost:8084"), serviceKey);
@@ -69,6 +71,14 @@ public class Main {
 
     private static String setting(String name, String defaultValue) {
         return System.getenv().getOrDefault(name, defaultValue);
+    }
+
+    private static DataSource database(String name) {
+        PGSimpleDataSource database = new PGSimpleDataSource();
+        database.setURL(setting("DATABASE_URL", "jdbc:postgresql://localhost:5432/" + name));
+        database.setUser(setting("DATABASE_USER", name));
+        database.setPassword(Optional.ofNullable(System.getenv("DATABASE_PASSWORD")).orElseThrow(() -> new IllegalStateException("DATABASE_PASSWORD is not set")));
+        return database;
     }
 
     static void init(JavalinConfig config, MatchStore store, GameGateway games, PlayerGateway players, HttpAuthenticationGateway authentication) {

@@ -14,6 +14,6 @@ public class RetrieveMatchHistoryUseCase {
     }
 
     public List<Match> execute(String player) {
-        return store.loadByPlayer(player).stream().sorted(Comparator.comparing(Match::date).reversed()).toList();
+        return store.loadByPlayer(player).stream().sorted(Comparator.comparing(Match::createdAt).reversed()).toList();
     }
 }

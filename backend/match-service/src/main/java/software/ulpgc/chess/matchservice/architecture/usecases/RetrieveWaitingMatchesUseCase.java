@@ -14,6 +14,6 @@ public class RetrieveWaitingMatchesUseCase {
     }
 
     public List<Match> execute() {
-        return store.loadAwaitingOpponent().stream().filter(match -> !match.isFinished()).sorted(Comparator.comparing(Match::date)).toList();
+        return store.loadAwaitingOpponent().stream().filter(match -> !match.isFinished()).sorted(Comparator.comparing(Match::createdAt)).toList();
     }
 }

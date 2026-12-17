@@ -8,6 +8,7 @@ import io.javalin.http.Context;
 import io.javalin.router.EndpointNotFound;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.postgresql.ds.PGSimpleDataSource;
 import software.ulpgc.chess.userservice.architecture.ports.PlayerGateway;
 import software.ulpgc.chess.userservice.architecture.ports.UserStore;
 import software.ulpgc.chess.userservice.architecture.usecases.DeleteUserUseCase;
@@ -25,12 +26,13 @@ import software.ulpgc.chess.userservice.infrastructure.adapters.endpoints.Update
 import software.ulpgc.chess.userservice.infrastructure.adapters.gateways.HttpAuthenticationGateway;
 import software.ulpgc.chess.userservice.infrastructure.adapters.gateways.HttpPlayerGateway;
 import software.ulpgc.chess.userservice.infrastructure.adapters.gateways.InvalidSessionException;
-import software.ulpgc.chess.userservice.infrastructure.adapters.persistence.SqliteUserStore;
+import software.ulpgc.chess.userservice.infrastructure.adapters.persistence.PostgresUserStore;
 
-import java.io.File;
+import javax.sql.DataSource;
 import java.io.UncheckedIOException;
 import java.sql.SQLException;
 import java.util.Map;
+import java.util.Optional;
 
 import static io.javalin.http.ContentType.APPLICATION_JSON;
 
@@ -38,7 +40,7 @@ public class Main {
     private static final Logger LOGGER = LoggerFactory.getLogger(Main.class);
 
     static void main() throws SQLException {
-        UserStore store = new SqliteUserStore(new File("users.db"));
+        UserStore store = new PostgresUserStore(database("users"));
         PlayerGateway players = new HttpPlayerGateway(setting("PLAYER_SERVICE_URL", "http://localhost:8084"), serviceKey());
         HttpAuthenticationGateway authentication = new HttpAuthenticationGateway(setting("AUTHENTICATION_SERVICE_URL", "http://localhost:8083"));
         Javalin.create(config -> init(config, store, players, authentication)).start(Integer.parseInt(setting("PORT", "8082")));
@@ -51,6 +53,14 @@ public class Main {
 
     private static String setting(String name, String defaultValue) {
         return System.getenv().getOrDefault(name, defaultValue);
+    }
+
+    private static DataSource database(String name) {
+        PGSimpleDataSource database = new PGSimpleDataSource();
+        database.setURL(setting("DATABASE_URL", "jdbc:postgresql://localhost:5432/" + name));
+        database.setUser(setting("DATABASE_USER", name));
+        database.setPassword(Optional.ofNullable(System.getenv("DATABASE_PASSWORD")).orElseThrow(() -> new IllegalStateException("DATABASE_PASSWORD is not set")));
+        return database;
     }
 
     static void init(JavalinConfig config, UserStore store, PlayerGateway players, HttpAuthenticationGateway authentication) {

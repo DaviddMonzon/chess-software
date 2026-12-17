@@ -2,7 +2,7 @@ package software.ulpgc.chess.matchservice.architecture.model;
 
 import org.junit.jupiter.api.Test;
 
-import java.time.LocalDate;
+import java.time.Instant;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class MatchTest {
-    private final Match match = Match.of("m1", "g1", "alice", LocalDate.of(2026, 12, 3));
+    private final Match match = Match.of("m1", "g1", "alice", Instant.parse("2026-12-03T10:00:00Z"));
 
     @Test
     void newMatchIsAwaitingOpponent() {

@@ -5,12 +5,13 @@ import software.ulpgc.chess.matchservice.architecture.model.Color;
 import software.ulpgc.chess.matchservice.architecture.model.Match;
 import software.ulpgc.chess.matchservice.infrastructure.adapters.persistence.InMemoryMatchStore;
 
-import java.time.LocalDate;
-import java.util.Optional;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class CreateMatchUseCaseTest {
     private final InMemoryMatchStore store = new InMemoryMatchStore();
@@ -19,7 +20,15 @@ public class CreateMatchUseCaseTest {
     @Test
     void createdMatchIsStoredWithCreatorAsWhiteAndAwaitingOpponent() {
         String id = createMatch.execute("alice");
-        assertEquals(Optional.of(Match.of(id, "g1", "alice", LocalDate.now())), store.load(id));
+        Match match = store.load(id).orElseThrow();
+        assertEquals(Match.of(id, "g1", "alice", match.createdAt()), match);
+    }
+
+    @Test
+    void createdMatchIsDatedAtTheMomentOfCreation() {
+        Instant before = Instant.now().truncatedTo(ChronoUnit.MILLIS);
+        Instant createdAt = store.load(createMatch.execute("alice")).orElseThrow().createdAt();
+        assertTrue(!createdAt.isBefore(before) && !createdAt.isAfter(Instant.now()));
     }
 
     @Test
