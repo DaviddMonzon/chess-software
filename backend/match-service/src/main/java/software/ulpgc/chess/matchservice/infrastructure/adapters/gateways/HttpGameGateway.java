@@ -10,16 +10,10 @@ import software.ulpgc.chess.matchservice.architecture.model.Move;
 import software.ulpgc.chess.matchservice.architecture.ports.GameGateway;
 import software.ulpgc.chess.matchservice.architecture.usecases.GameOverException;
 
-import java.net.URLEncoder;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
-import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 public class HttpGameGateway implements GameGateway {
     private static final String SERVICE_KEY_HEADER = "Service-Key";
@@ -58,17 +52,7 @@ public class HttpGameGateway implements GameGateway {
 
     @Override
     public String scoresheet(Match match) {
-        return send(get("/v1/games/" + match.gameId() + "/scoresheet?" + tagsOf(match)));
-    }
-
-    private static String tagsOf(Match match) {
-        return Stream.of(Optional.of("white=" + encoded(match.white())), match.black().map(black -> "black=" + encoded(black)), Optional.of("date=" + LocalDate.ofInstant(match.createdAt(), ZoneOffset.UTC)))
-                .flatMap(Optional::stream)
-                .collect(Collectors.joining("&"));
-    }
-
-    private static String encoded(String value) {
-        return URLEncoder.encode(value, StandardCharsets.UTF_8);
+        return send(get("/v1/games/" + match.gameId() + "/scoresheet?" + new ScoresheetTags(match).query()));
     }
 
     private HttpRequest get(String path) {
