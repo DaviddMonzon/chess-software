@@ -7,8 +7,8 @@ import java.util.Comparator;
 import java.util.List;
 
 public class RetrieveRankingUseCase {
-    private static final int RankingSize = 100;
-    private static final Comparator<Player> ByRating = Comparator.comparingInt(Player::rating).reversed()
+    private static final int RANKING_SIZE = 100;
+    private static final Comparator<Player> BY_RATING = Comparator.comparingInt(Player::rating).reversed()
             .thenComparing(Player::nickname, String.CASE_INSENSITIVE_ORDER);
     private final PlayerStore store;
 
@@ -19,8 +19,8 @@ public class RetrieveRankingUseCase {
     public List<Player> execute() {
         return store.loadAll().stream()
                 .filter(player -> player.gamesPlayed() > 0)
-                .sorted(ByRating)
-                .limit(RankingSize)
+                .sorted(BY_RATING)
+                .limit(RANKING_SIZE)
                 .toList();
     }
 }

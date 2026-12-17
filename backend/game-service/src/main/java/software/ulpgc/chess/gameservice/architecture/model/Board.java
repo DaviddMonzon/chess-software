@@ -11,8 +11,8 @@ import static software.ulpgc.chess.gameservice.architecture.model.Piece.*;
 import static software.ulpgc.chess.gameservice.architecture.model.Rank.*;
 
 public record Board(Map<Square, Piece> pieces) {
-    private static final List<Piece> WhiteBackRank = List.of(WhiteRook, WhiteKnight, WhiteBishop, WhiteQueen, WhiteKing, WhiteBishop, WhiteKnight, WhiteRook);
-    private static final List<Piece> BlackBackRank = List.of(BlackRook, BlackKnight, BlackBishop, BlackQueen, BlackKing, BlackBishop, BlackKnight, BlackRook);
+    private static final List<Piece> WHITE_BACK_RANK = List.of(WhiteRook, WhiteKnight, WhiteBishop, WhiteQueen, WhiteKing, WhiteBishop, WhiteKnight, WhiteRook);
+    private static final List<Piece> BLACK_BACK_RANK = List.of(BlackRook, BlackKnight, BlackBishop, BlackQueen, BlackKing, BlackBishop, BlackKnight, BlackRook);
 
     public Board {
         pieces = Map.copyOf(pieces);
@@ -24,10 +24,10 @@ public record Board(Map<Square, Piece> pieces) {
 
     private static Stream<Map.Entry<Square, Piece>> initialColumn(File file) {
         return Stream.of(
-                Map.entry(new Square(file, R1), WhiteBackRank.get(file.ordinal())),
+                Map.entry(new Square(file, R1), WHITE_BACK_RANK.get(file.ordinal())),
                 Map.entry(new Square(file, R2), WhitePawn),
                 Map.entry(new Square(file, R7), BlackPawn),
-                Map.entry(new Square(file, R8), BlackBackRank.get(file.ordinal()))
+                Map.entry(new Square(file, R8), BLACK_BACK_RANK.get(file.ordinal()))
         );
     }
 

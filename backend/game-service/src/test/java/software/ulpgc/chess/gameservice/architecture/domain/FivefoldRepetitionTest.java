@@ -13,8 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class FivefoldRepetitionTest {
-    private static final List<Move> KnightsOut = List.of(Move.of("g1", "f3"), Move.of("g8", "f6"));
-    private static final List<Move> KnightsBack = List.of(Move.of("f3", "g1"), Move.of("f6", "g8"));
+    private static final List<Move> KNIGHTS_OUT = List.of(Move.of("g1", "f3"), Move.of("g8", "f6"));
+    private static final List<Move> KNIGHTS_BACK = List.of(Move.of("f3", "g1"), Move.of("f6", "g8"));
 
     @Test
     void positionRepeatedFiveTimesIsARepetition() {
@@ -40,7 +40,7 @@ public class FivefoldRepetitionTest {
     }
 
     private static List<Move> cycles(int times) {
-        return IntStream.range(0, times).boxed().flatMap(time -> Stream.concat(KnightsOut.stream(), KnightsBack.stream())).toList();
+        return IntStream.range(0, times).boxed().flatMap(time -> Stream.concat(KNIGHTS_OUT.stream(), KNIGHTS_BACK.stream())).toList();
     }
 
     private static boolean repetitionAfter(List<Move> opening, List<Move> moves) {

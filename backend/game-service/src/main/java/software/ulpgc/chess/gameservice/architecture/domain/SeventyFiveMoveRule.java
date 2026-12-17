@@ -11,7 +11,7 @@ import java.util.stream.IntStream;
 import static java.util.stream.Collectors.toSet;
 
 public class SeventyFiveMoveRule {
-    private static final int MovesByEachPlayer = 75;
+    private static final int MOVES_BY_EACH_PLAYER = 75;
     private final List<Position> positions;
 
     public SeventyFiveMoveRule(List<Position> positions) {
@@ -19,7 +19,7 @@ public class SeventyFiveMoveRule {
     }
 
     public boolean applies() {
-        return pliesWithoutCaptureOrPawnMove() >= 2 * MovesByEachPlayer;
+        return pliesWithoutCaptureOrPawnMove() >= 2 * MOVES_BY_EACH_PLAYER;
     }
 
     private long pliesWithoutCaptureOrPawnMove() {

@@ -21,7 +21,7 @@ import static software.ulpgc.chess.gameservice.architecture.model.Color.White;
 import static software.ulpgc.chess.gameservice.architecture.model.Piece.*;
 
 public class CastlingRuleTest {
-    private static final Map<Square, Piece> KingsAndRooks = Map.of(
+    private static final Map<Square, Piece> KINGS_AND_ROOKS = Map.of(
             Square.at("e1"), WhiteKing, Square.at("a1"), WhiteRook, Square.at("h1"), WhiteRook,
             Square.at("e8"), BlackKing, Square.at("a8"), BlackRook, Square.at("h8"), BlackRook);
 
@@ -40,7 +40,7 @@ public class CastlingRuleTest {
     @Test
     void rejectsCastlingWithoutTheCastlingRight() {
         Set<CastlingRight> rights = EnumSet.of(WhiteQueenside, BlackKingside, BlackQueenside);
-        CastlingRule rule = new CastlingRule(new Position(new Board(KingsAndRooks), new State(White, rights)));
+        CastlingRule rule = new CastlingRule(new Position(new Board(KINGS_AND_ROOKS), new State(White, rights)));
         assertFalse(rule.allows(Move.of("e1", "g1")));
         assertTrue(rule.allows(Move.of("e1", "c1")));
     }
@@ -72,14 +72,14 @@ public class CastlingRuleTest {
 
     @Test
     void rejectsCastlingWithoutTheRookOnItsSquare() {
-        Map<Square, Piece> pieces = new HashMap<>(KingsAndRooks);
+        Map<Square, Piece> pieces = new HashMap<>(KINGS_AND_ROOKS);
         pieces.remove(Square.at("a1"));
         assertFalse(new CastlingRule(new Position(new Board(pieces), State.initial())).allows(Move.of("e1", "c1")));
     }
 
     @Test
     void rejectsCastlingWithAnOpponentRook() {
-        Map<Square, Piece> pieces = new HashMap<>(KingsAndRooks);
+        Map<Square, Piece> pieces = new HashMap<>(KINGS_AND_ROOKS);
         pieces.put(Square.at("h1"), BlackRook);
         assertFalse(new CastlingRule(new Position(new Board(pieces), State.initial())).allows(Move.of("e1", "g1")));
     }
@@ -97,7 +97,7 @@ public class CastlingRuleTest {
     }
 
     private static CastlingRule rule(Map<Square, Piece> extraPieces) {
-        Map<Square, Piece> pieces = new HashMap<>(KingsAndRooks);
+        Map<Square, Piece> pieces = new HashMap<>(KINGS_AND_ROOKS);
         pieces.putAll(extraPieces);
         return new CastlingRule(new Position(new Board(pieces), State.initial()));
     }

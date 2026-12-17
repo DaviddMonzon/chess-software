@@ -8,7 +8,7 @@ import software.ulpgc.chess.gameservice.architecture.model.State;
 import java.util.List;
 
 public class FivefoldRepetition {
-    private static final int Occurrences = 5;
+    private static final int OCCURRENCES = 5;
     private final List<Position> positions;
 
     public FivefoldRepetition(List<Position> positions) {
@@ -16,7 +16,7 @@ public class FivefoldRepetition {
     }
 
     public boolean exists() {
-        return occurrencesOf(withoutImpossibleEnPassant(positions.getLast())) >= Occurrences;
+        return occurrencesOf(withoutImpossibleEnPassant(positions.getLast())) >= OCCURRENCES;
     }
 
     private long occurrencesOf(Position position) {
