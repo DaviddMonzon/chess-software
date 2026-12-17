@@ -37,6 +37,11 @@ public class GameProgressTest {
     }
 
     @Test
+    void statusCanBeTakenFromAnAlreadyReplayedPosition() {
+        assertEquals(Checkmate, new GameProgress(foolsMate, new GameReplay(foolsMate).current()).status());
+    }
+
+    @Test
     void ongoingGameIsNotOver() {
         assertFalse(new GameProgress(Game.initial()).isOver());
     }

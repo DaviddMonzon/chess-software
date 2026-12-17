@@ -2,12 +2,19 @@ package software.ulpgc.chess.gameservice.architecture.domain;
 
 import software.ulpgc.chess.gameservice.architecture.model.Game;
 import software.ulpgc.chess.gameservice.architecture.model.GameStatus;
+import software.ulpgc.chess.gameservice.architecture.model.Position;
 
 public class GameProgress {
     private final Game game;
+    private final Position current;
 
     public GameProgress(Game game) {
+        this(game, new GameReplay(game).current());
+    }
+
+    public GameProgress(Game game, Position current) {
         this.game = game;
+        this.current = current;
     }
 
     public GameStatus status() {
@@ -19,6 +26,6 @@ public class GameProgress {
     }
 
     private GameStatus boardStatus() {
-        return new GameStatusDetector(new GameReplay(game).current()).status();
+        return new GameStatusDetector(current).status();
     }
 }
