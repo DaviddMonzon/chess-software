@@ -3,7 +3,9 @@ package software.ulpgc.chess.gameservice.architecture.model;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class SquareTest {
     @Test
@@ -15,6 +17,12 @@ public class SquareTest {
     void atReadsBoardCorners() {
         assertEquals(new Square(File.A, Rank.R1), Square.at("a1"));
         assertEquals(new Square(File.H, Rank.R8), Square.at("h8"));
+    }
+
+    @Test
+    void cornersOfTheFirstRankHaveDifferentColors() {
+        assertFalse(Square.at("a1").isLight());
+        assertTrue(Square.at("h1").isLight());
     }
 
     @Test
