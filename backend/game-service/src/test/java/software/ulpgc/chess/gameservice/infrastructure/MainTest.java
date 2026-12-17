@@ -1,6 +1,7 @@
 package software.ulpgc.chess.gameservice.infrastructure;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import io.javalin.Javalin;
 import org.junit.jupiter.api.AfterEach;
@@ -52,6 +53,15 @@ public class MainTest {
         move(id, "g2", "g4");
         assertEquals("Checkmate", field("status", move(id, "d8", "h4")));
         assertEquals("BlackWins", field("result", send("GET", "/v1/games/" + id, "")));
+    }
+
+    @Test
+    void positionsAreListedFromTheInitialOne() throws Exception {
+        String id = newGame();
+        move(id, "e2", "e4");
+        HttpResponse<String> response = send("GET", "/v1/games/" + id + "/positions", "");
+        assertEquals(200, response.statusCode());
+        assertEquals(2, new Gson().fromJson(response.body(), JsonArray.class).size());
     }
 
     @Test
