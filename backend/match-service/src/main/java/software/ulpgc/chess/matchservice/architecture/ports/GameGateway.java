@@ -12,7 +12,7 @@ public interface GameGateway {
 
     String move(String gameId, Move move);
 
-    String resign(String gameId, Color color);
+    void resign(String gameId, Color color);
 
     String scoresheet(Match match);
 }

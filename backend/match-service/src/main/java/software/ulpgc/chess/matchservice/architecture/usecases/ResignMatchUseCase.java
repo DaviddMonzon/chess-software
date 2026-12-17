@@ -18,7 +18,7 @@ public class ResignMatchUseCase {
         this.completion = completion;
     }
 
-    public String execute(String id, String player) {
+    public Match execute(String id, String player) {
         synchronized (store) {
             Match match = store.load(id).orElseThrow(() -> new MatchNotFoundException(id));
             if (match.isFinished()) throw new GameOverException();
@@ -30,14 +30,12 @@ public class ResignMatchUseCase {
         }
     }
 
-    private String resign(Match match, Color color) {
-        String status = games.resign(match.gameId(), color);
-        completion.completeIfOver(match, games.overview(match.gameId()));
-        return status;
+    private Match resign(Match match, Color color) {
+        games.resign(match.gameId(), color);
+        return completion.completeIfOver(match, games.overview(match.gameId()));
     }
 
-    private String abort(Match match) {
-        completion.complete(match, GameResult.Aborted);
-        return GameResult.Aborted.name();
+    private Match abort(Match match) {
+        return completion.complete(match, GameResult.Aborted);
     }
 }

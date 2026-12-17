@@ -63,10 +63,9 @@ public class FakeGameGateway implements GameGateway {
     }
 
     @Override
-    public String resign(String gameId, Color color) {
+    public void resign(String gameId, Color color) {
         this.resignedColor = color;
         this.status = color + "Resigned";
-        return status;
     }
 
     @Override

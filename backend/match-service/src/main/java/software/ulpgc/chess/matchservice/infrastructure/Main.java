@@ -50,7 +50,7 @@ public class Main {
         config.routes.post("/v1/matches/{id}/join", new AuthenticatedEndPoint(authentication, new JoinMatchEndPoint(new JoinMatchUseCase(store, players))));
         config.routes.post("/v1/matches/{id}/moves", new AuthenticatedEndPoint(authentication, new MakeMoveEndPoint(new MakeMoveUseCase(store, games, completion))));
         config.routes.post("/v1/matches/{id}/resignation", new AuthenticatedEndPoint(authentication, new ResignMatchEndPoint(new ResignMatchUseCase(store, games, completion))));
-        config.routes.get("/v1/players/{nickname}/matches", new RetrieveMatchHistoryEndPoint(new RetrieveMatchHistoryUseCase(store)));
+        config.routes.get("/v1/matches", new RetrieveMatchHistoryEndPoint(new RetrieveMatchHistoryUseCase(store)));
         ErrorResponses.registerIn(config);
     }
 }

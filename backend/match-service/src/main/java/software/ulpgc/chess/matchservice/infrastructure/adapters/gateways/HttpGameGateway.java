@@ -52,8 +52,8 @@ public class HttpGameGateway implements GameGateway {
     }
 
     @Override
-    public String resign(String gameId, Color color) {
-        return field("status", send(post("/v1/games/" + gameId + "/resignation", new Gson().toJson(Map.of("color", color.name())))));
+    public void resign(String gameId, Color color) {
+        send(post("/v1/games/" + gameId + "/resignation", new Gson().toJson(Map.of("color", color.name()))));
     }
 
     @Override
