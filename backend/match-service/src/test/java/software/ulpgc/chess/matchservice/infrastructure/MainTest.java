@@ -82,6 +82,12 @@ public class MainTest {
     }
 
     @Test
+    void historyWithBlankPlayerIsABadRequest() throws Exception {
+        assertError(400, send("GET", "/v1/matches?player=", ""));
+        assertError(400, send("GET", "/v1/matches?player=%20%20", ""));
+    }
+
+    @Test
     void brokenJsonIsABadRequest() throws Exception {
         assertError(400, send("POST", "/v1/matches/" + matchOfAliceAndBob() + "/moves", "{", "alice"));
     }

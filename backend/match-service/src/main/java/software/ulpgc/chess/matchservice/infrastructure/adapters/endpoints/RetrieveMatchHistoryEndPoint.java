@@ -9,6 +9,7 @@ import software.ulpgc.chess.matchservice.infrastructure.adapters.dtos.MatchDto;
 import java.util.Optional;
 
 import static io.javalin.http.ContentType.APPLICATION_JSON;
+import static java.util.function.Predicate.not;
 
 public class RetrieveMatchHistoryEndPoint implements Handler {
     private final RetrieveMatchHistoryUseCase useCase;
@@ -23,6 +24,6 @@ public class RetrieveMatchHistoryEndPoint implements Handler {
     }
 
     private static String playerOf(Context context) {
-        return Optional.ofNullable(context.queryParam("player")).orElseThrow(() -> new IllegalArgumentException("Missing player"));
+        return Optional.ofNullable(context.queryParam("player")).filter(not(String::isBlank)).orElseThrow(() -> new IllegalArgumentException("Missing player"));
     }
 }
