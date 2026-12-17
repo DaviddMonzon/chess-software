@@ -3,6 +3,7 @@ package software.ulpgc.chess.playerservice.infrastructure.adapters.persistence;
 import software.ulpgc.chess.playerservice.architecture.model.Player;
 import software.ulpgc.chess.playerservice.architecture.ports.PlayerStore;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -16,6 +17,11 @@ public class InMemoryPlayerStore implements PlayerStore {
     @Override
     public Optional<Player> load(String nickname) {
         return Optional.ofNullable(players.get(keyOf(nickname)));
+    }
+
+    @Override
+    public List<Player> loadAll() {
+        return List.copyOf(players.values());
     }
 
     @Override

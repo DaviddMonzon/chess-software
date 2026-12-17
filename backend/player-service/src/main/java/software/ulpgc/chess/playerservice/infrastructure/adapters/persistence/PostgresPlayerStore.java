@@ -9,6 +9,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 public class PostgresPlayerStore implements PlayerStore {
@@ -25,6 +27,7 @@ public class PostgresPlayerStore implements PlayerStore {
             """;
     private static final String CREATE_RESULTS_TABLE = "CREATE TABLE IF NOT EXISTS results (match_id TEXT PRIMARY KEY)";
     private static final String SELECT_BY_NICKNAME = "SELECT nickname, rating, peak_rating, wins, draws, losses FROM players WHERE nickname = ?";
+    private static final String SELECT_ALL = "SELECT nickname, rating, peak_rating, wins, draws, losses FROM players";
     private static final String UPSERT = """
             INSERT INTO players (nickname, rating, peak_rating, wins, draws, losses)
             VALUES (?, ?, ?, ?, ?, ?)
@@ -54,6 +57,17 @@ public class PostgresPlayerStore implements PlayerStore {
             }
         } catch (SQLException e) {
             throw new RuntimeException("Could not load player " + nickname, e);
+        }
+    }
+
+    @Override
+    public List<Player> loadAll() {
+        try (Connection connection = database.getConnection(); PreparedStatement statement = connection.prepareStatement(SELECT_ALL); ResultSet cursor = statement.executeQuery()) {
+            List<Player> players = new ArrayList<>();
+            while (cursor.next()) players.add(playerFrom(cursor));
+            return players;
+        } catch (SQLException e) {
+            throw new RuntimeException("Could not load players", e);
         }
     }
 

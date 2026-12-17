@@ -12,6 +12,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -41,6 +42,13 @@ public class PostgresPlayerStoreTest {
     @Test
     void unknownPlayerIsNotFound() {
         assertEquals(Optional.empty(), store.load("Magnus"));
+    }
+
+    @Test
+    void allPlayersAreLoaded() {
+        store.save(magnus);
+        store.save(hikaru);
+        assertEquals(Set.of(magnus, hikaru), Set.copyOf(store.loadAll()));
     }
 
     @Test
