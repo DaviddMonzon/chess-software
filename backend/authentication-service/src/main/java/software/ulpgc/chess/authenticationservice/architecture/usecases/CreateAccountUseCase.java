@@ -16,7 +16,7 @@ public class CreateAccountUseCase {
 
     public void execute(String nickname, String email, Password password) {
         synchronized (accounts) {
-            if (password.value().equalsIgnoreCase(nickname)) throw new IllegalArgumentException("Password must not be the nickname");
+            password.requireDifferentFrom(nickname);
             if (accounts.loadByNickname(nickname).isPresent()) throw new AccountAlreadyExistsException(nickname);
             if (accounts.loadByEmail(email).isPresent()) throw new EmailAlreadyInUseException(email);
             accounts.save(Account.of(nickname, email, hasher.hash(password)));
