@@ -1,6 +1,7 @@
 package software.ulpgc.chess.gameservice.architecture.domain.notation;
 
-import software.ulpgc.chess.gameservice.architecture.domain.GameStatusDetector;
+import software.ulpgc.chess.gameservice.architecture.domain.AttackDetector;
+import software.ulpgc.chess.gameservice.architecture.domain.LegalMoves;
 import software.ulpgc.chess.gameservice.architecture.model.Position;
 
 public class CheckOrCheckmateIndicator {
@@ -11,10 +12,14 @@ public class CheckOrCheckmateIndicator {
     }
 
     public String text() {
-        return switch (new GameStatusDetector(positionAfterMove).status()) {
-            case Check -> "+";
-            case Checkmate -> "#";
-            default -> "";
-        };
+        return isCheck() ? checkSymbol() : "";
+    }
+
+    private String checkSymbol() {
+        return new LegalMoves(positionAfterMove).isEmpty() ? "#" : "+";
+    }
+
+    private boolean isCheck() {
+        return new AttackDetector(positionAfterMove, positionAfterMove.state().turn().opposite()).givesCheck();
     }
 }
