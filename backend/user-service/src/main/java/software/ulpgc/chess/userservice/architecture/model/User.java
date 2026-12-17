@@ -4,7 +4,7 @@ import java.time.LocalDate;
 import java.util.Optional;
 
 public record User(String nickname, String name, LocalDate birthDate, Gender gender, Optional<String> photoUrl) {
-    private static final String NICKNAME_PATTERN = "(?!\\d+$)[A-Za-z0-9][A-Za-z0-9_-]{1,23}[A-Za-z0-9]";
+    private static final String NICKNAME_PATTERN = "(?!(?i:current)$)(?!\\d+$)[A-Za-z0-9][A-Za-z0-9_-]{1,23}[A-Za-z0-9]";
     private static final String PHOTO_URL_PATTERN = "https?://\\S+";
 
     public User {
