@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.gameservice.architecture.model.Game;
 import software.ulpgc.chess.gameservice.architecture.model.Move;
 
+import java.util.stream.IntStream;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -37,8 +39,29 @@ public class GameProgressTest {
     }
 
     @Test
-    void statusCanBeTakenFromAnAlreadyReplayedPosition() {
-        assertEquals(Checkmate, new GameProgress(foolsMate, new GameReplay(foolsMate).current()).status());
+    void statusCanBeTakenFromAlreadyReplayedPositions() {
+        assertEquals(Checkmate, new GameProgress(foolsMate, new GameReplay(foolsMate).positions().toList()).status());
+    }
+
+    @Test
+    void fifthRepetitionOfAPositionIsADraw() {
+        assertEquals(FivefoldRepetition, new GameProgress(knightsShuffled(4)).status());
+    }
+
+    @Test
+    void fourthRepetitionOfAPositionIsNotADraw() {
+        assertEquals(Ongoing, new GameProgress(knightsShuffled(3)).status());
+    }
+
+    @Test
+    void repetitionDrawEndsTheGame() {
+        assertTrue(new GameProgress(knightsShuffled(4)).isOver());
+    }
+
+    private static Game knightsShuffled(int times) {
+        return IntStream.range(0, times).boxed().reduce(Game.initial(), (game, time) -> game
+                .with(Move.of("g1", "f3")).with(Move.of("g8", "f6"))
+                .with(Move.of("f3", "g1")).with(Move.of("f6", "g8")), (first, second) -> second);
     }
 
     @Test

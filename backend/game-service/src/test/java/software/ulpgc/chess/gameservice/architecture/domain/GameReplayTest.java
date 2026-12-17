@@ -19,13 +19,13 @@ public class GameReplayTest {
     private final Game openGame = Game.initial().with(Move.of("e2", "e4")).with(Move.of("e7", "e5"));
 
     @Test
-    void currentOfAGameWithoutMovesIsTheInitialPosition() {
-        assertEquals(Position.initial(), new GameReplay(Game.initial()).current());
+    void onlyPositionOfAGameWithoutMovesIsTheInitialOne() {
+        assertEquals(List.of(Position.initial()), new GameReplay(Game.initial()).positions().toList());
     }
 
     @Test
-    void currentAppliesEveryMoveOfTheGame() {
-        Position current = new GameReplay(openGame).current();
+    void lastPositionAppliesEveryMoveOfTheGame() {
+        Position current = new GameReplay(openGame).positions().toList().getLast();
         assertEquals(Optional.of(WhitePawn), current.board().pieceAt(Square.at("e4")));
         assertEquals(Optional.of(BlackPawn), current.board().pieceAt(Square.at("e5")));
         assertEquals(Color.White, current.state().turn());

@@ -24,8 +24,9 @@ public class RetrieveGameUseCase {
     }
 
     private GameOverview overviewOf(Game game) {
-        Position position = new GameReplay(game).current();
-        GameStatus status = new GameProgress(game, position).status();
+        List<Position> positions = new GameReplay(game).positions().toList();
+        Position position = positions.getLast();
+        GameStatus status = new GameProgress(game, positions).status();
         return new GameOverview(game.moves(), position.board(), position.state().turn(), status, legalMovesOf(position, status));
     }
 
