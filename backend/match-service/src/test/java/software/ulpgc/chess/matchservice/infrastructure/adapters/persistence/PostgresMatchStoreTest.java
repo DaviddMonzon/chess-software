@@ -71,6 +71,12 @@ public class PostgresMatchStoreTest {
     }
 
     @Test
+    void cancelledMatchIsNotAwaitingOpponent() {
+        store.save(match.finishedWith(GameResult.Aborted));
+        assertEquals(List.of(), store.loadAwaitingOpponent());
+    }
+
+    @Test
     void loadsTheMatchesOfAPlayerWithEitherColorIgnoringCase() {
         store.save(match.joinedBy("bob"));
         store.save(Match.of("other", "g2", "bob", Instant.parse("2026-12-04T10:00:00Z")));

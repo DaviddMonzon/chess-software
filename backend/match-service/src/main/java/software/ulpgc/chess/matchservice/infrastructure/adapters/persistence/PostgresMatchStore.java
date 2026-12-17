@@ -30,7 +30,7 @@ public class PostgresMatchStore implements MatchStore {
             """;
     private static final String SELECT = "SELECT id, game_id, white, black, created_at, result FROM matches";
     private static final String SELECT_BY_ID = SELECT + " WHERE id = ?";
-    private static final String SELECT_AWAITING_OPPONENT = SELECT + " WHERE black IS NULL";
+    private static final String SELECT_AWAITING_OPPONENT = SELECT + " WHERE black IS NULL AND result IS NULL";
     private static final String SELECT_BY_PLAYER = SELECT + " WHERE white = ? OR black = ?";
     private static final String UPSERT = """
             INSERT INTO matches (id, game_id, white, black, created_at, result)
