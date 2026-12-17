@@ -31,6 +31,12 @@ public class GameResultTest {
     }
 
     @Test
+    void automaticDrawsAreDraws() {
+        assertEquals(Draw, GameResult.of(GameStatus.FivefoldRepetition, White));
+        assertEquals(Draw, GameResult.of(GameStatus.SeventyFiveMoveRule, Black));
+    }
+
+    @Test
     void gameInProgressIsUnfinished() {
         assertEquals(Unfinished, GameResult.of(GameStatus.Ongoing, White));
         assertEquals(Unfinished, GameResult.of(GameStatus.Check, Black));
