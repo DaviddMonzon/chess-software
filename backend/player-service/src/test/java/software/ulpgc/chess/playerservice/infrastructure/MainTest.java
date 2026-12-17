@@ -63,6 +63,16 @@ public class MainTest {
     }
 
     @Test
+    void rankingListsPlayersWithGames() throws Exception {
+        send("POST", "/v1/players", MAGNUS, SERVICE_KEY);
+        send("POST", "/v1/players", "{\"nickname\":\"Hikaru\",\"skillLevel\":\"Beginner\"}", SERVICE_KEY);
+        send("POST", "/v1/results", RESULT, SERVICE_KEY);
+        HttpResponse<String> response = send("GET", "/v1/players", "");
+        assertEquals(200, response.statusCode());
+        assertTrue(response.body().startsWith("[{\"nickname\":\"Magnus\""));
+    }
+
+    @Test
     void repeatedPlayerIsAConflict() throws Exception {
         send("POST", "/v1/players", MAGNUS, SERVICE_KEY);
         assertError(409, send("POST", "/v1/players", MAGNUS, SERVICE_KEY));
