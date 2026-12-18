@@ -18,10 +18,6 @@ public class GameReplay implements Iterable<Position> {
         return Stream.concat(Stream.of(Position.initial()), positionsAfterEachMove());
     }
 
-    public Position current() {
-        return positions().reduce((previous, next) -> next).orElseThrow();
-    }
-
     @Override
     public Iterator<Position> iterator() {
         return positions().iterator();

@@ -13,6 +13,10 @@ public record Square(File file, Rank rank) {
         return String.valueOf(file.symbol()) + rank.value();
     }
 
+    public boolean isLight() {
+        return (file.ordinal() + rank.ordinal()) % 2 == 1;
+    }
+
     public Square towards(Square target) {
         return new Square(File.values()[file.ordinal() + Integer.signum(target.file.ordinal() - file.ordinal())],
                 Rank.values()[rank.ordinal() + Integer.signum(target.rank.ordinal() - rank.ordinal())]);

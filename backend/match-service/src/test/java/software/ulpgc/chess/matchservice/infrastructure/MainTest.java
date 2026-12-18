@@ -65,15 +65,26 @@ public class MainTest {
     @Test
     void resigningAWaitingMatchCancelsIt() throws Exception {
         String id = field("id", send("POST", "/v1/matches", "", "alice"));
-        assertEquals("Aborted", field("status", send("POST", "/v1/matches/" + id + "/resignation", "", "alice")));
+        assertEquals("Aborted", field("result", send("POST", "/v1/matches/" + id + "/resignation", "", "alice")));
         assertEquals("[]", send("GET", "/v1/matches/waiting", "").body());
     }
 
     @Test
     void historyAndScoresheetAreAvailable() throws Exception {
         String id = matchOfAliceAndBob();
-        assertTrue(send("GET", "/v1/players/alice/matches", "").body().contains(id));
+        assertTrue(send("GET", "/v1/matches?player=alice", "").body().contains(id));
         assertEquals(200, send("GET", "/v1/matches/" + id + "/scoresheet", "").statusCode());
+    }
+
+    @Test
+    void historyWithoutPlayerIsABadRequest() throws Exception {
+        assertError(400, send("GET", "/v1/matches", ""));
+    }
+
+    @Test
+    void historyWithBlankPlayerIsABadRequest() throws Exception {
+        assertError(400, send("GET", "/v1/matches?player=", ""));
+        assertError(400, send("GET", "/v1/matches?player=%20%20", ""));
     }
 
     @Test

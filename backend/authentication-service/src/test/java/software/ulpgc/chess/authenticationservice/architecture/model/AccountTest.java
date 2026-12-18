@@ -89,6 +89,11 @@ public class AccountTest {
     }
 
     @Test
+    void rejectsTheReservedNicknameCurrent() {
+        assertThrows(IllegalArgumentException.class, () -> accountNamed("Current"));
+    }
+
+    @Test
     void toStringHidesThePasswordHash() {
         assertEquals("Account[nickname=David_92, email=david@gmail.com, passwordHash=****, closed=false]", accountWith("david@gmail.com").toString());
     }

@@ -22,7 +22,7 @@ public class ChangePasswordUseCase {
     public void execute(String token, String currentPassword, Password newPassword) {
         synchronized (accounts) {
             Account account = confirmation.accountOf(token, currentPassword);
-            if (newPassword.value().equalsIgnoreCase(account.nickname())) throw new IllegalArgumentException("Password must not be the nickname");
+            newPassword.requireDifferentFrom(account.nickname());
             accounts.update(account.withPasswordHash(hasher.hash(newPassword)));
             sessions.deleteByNickname(account.nickname());
         }

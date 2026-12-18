@@ -1,9 +1,11 @@
 package software.ulpgc.chess.gameservice.architecture.usecases;
 
 import org.junit.jupiter.api.Test;
+import software.ulpgc.chess.gameservice.architecture.domain.LegalMoves;
 import software.ulpgc.chess.gameservice.architecture.model.Board;
 import software.ulpgc.chess.gameservice.architecture.model.GameOverview;
 import software.ulpgc.chess.gameservice.architecture.model.Move;
+import software.ulpgc.chess.gameservice.architecture.model.Position;
 import software.ulpgc.chess.gameservice.architecture.model.Square;
 import software.ulpgc.chess.gameservice.infrastructure.adapters.persistence.InMemoryGameStore;
 
@@ -12,6 +14,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static software.ulpgc.chess.gameservice.architecture.model.Color.Black;
 import static software.ulpgc.chess.gameservice.architecture.model.Color.White;
 import static software.ulpgc.chess.gameservice.architecture.model.GameStatus.Checkmate;
@@ -27,7 +30,7 @@ public class RetrieveGameUseCaseTest {
 
     @Test
     void newGameHasNoMovesTheInitialBoardAndWhiteToMove() {
-        assertEquals(new GameOverview(List.of(), Board.initial(), White, Ongoing), retrieveGame.execute(id));
+        assertEquals(new GameOverview(List.of(), Board.initial(), White, Ongoing, new LegalMoves(Position.initial()).all()), retrieveGame.execute(id));
     }
 
     @Test
@@ -62,5 +65,31 @@ public class RetrieveGameUseCaseTest {
     void overviewShowsTheResignation() {
         new ResignGameUseCase(store).execute(id, White);
         assertEquals(WhiteResigned, retrieveGame.execute(id).status());
+    }
+
+    @Test
+    void newGameHasTwentyLegalMoves() {
+        assertEquals(20, retrieveGame.execute(id).legalMoves().size());
+    }
+
+    @Test
+    void legalMovesBelongToThePlayerToMove() {
+        makeMove.execute(id, Move.of("e2", "e4"));
+        assertTrue(retrieveGame.execute(id).legalMoves().contains(Move.of("e7", "e5")));
+    }
+
+    @Test
+    void checkmatedGameHasNoLegalMoves() {
+        makeMove.execute(id, Move.of("f2", "f3"));
+        makeMove.execute(id, Move.of("e7", "e5"));
+        makeMove.execute(id, Move.of("g2", "g4"));
+        makeMove.execute(id, Move.of("d8", "h4"));
+        assertEquals(List.of(), retrieveGame.execute(id).legalMoves());
+    }
+
+    @Test
+    void resignedGameHasNoLegalMoves() {
+        new ResignGameUseCase(store).execute(id, White);
+        assertEquals(List.of(), retrieveGame.execute(id).legalMoves());
     }
 }

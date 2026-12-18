@@ -16,6 +16,7 @@ import java.io.UncheckedIOException;
 import java.time.Instant;
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -28,7 +29,7 @@ public class HttpGameGatewayTest {
         config.routes.get("/v1/games/g1", context -> context.result("{\"moves\":[{\"from\":\"e2\",\"to\":\"e4\"}],\"turn\":\"Black\",\"status\":\"Ongoing\",\"result\":\"Unfinished\"}"));
         config.routes.get("/v1/games/mate", context -> context.result("{\"moves\":[{\"from\":\"f2\",\"to\":\"f3\"}],\"turn\":\"White\",\"status\":\"Checkmate\",\"result\":\"BlackWins\"}"));
         config.routes.post("/v1/games/g1/moves", HttpGameGatewayTest::answerMove);
-        config.routes.post("/v1/games/g1/resignation", context -> context.result("{\"status\":\"BlackResigned\"}"));
+        config.routes.post("/v1/games/g1/resignation", HttpGameGatewayTest::answerResignation);
         config.routes.get("/v1/games/g1/scoresheet", context -> context.result(context.queryString()));
         config.routes.post("/v1/games/over/moves", context -> context.status(409).result("{\"error\":\"Game is over\"}"));
     }).start(0);
@@ -37,6 +38,11 @@ public class HttpGameGatewayTest {
     private static void answerMove(Context context) {
         if (context.body().contains("\"to\":\"e4\"")) context.result("{\"status\":\"Ongoing\"}");
         else context.status(400).result("{\"error\":\"Illegal move\"}");
+    }
+
+    private static void answerResignation(Context context) {
+        if (context.body().contains("\"color\":\"Black\"")) context.result("{\"status\":\"BlackResigned\"}");
+        else context.status(400).result("{\"error\":\"Missing color\"}");
     }
 
     @AfterEach
@@ -72,8 +78,8 @@ public class HttpGameGatewayTest {
     }
 
     @Test
-    void resignationReturnsTheStatus() {
-        assertEquals("BlackResigned", gateway.resign("g1", Color.Black));
+    void resignationIsSentWithThePlayerColor() {
+        assertDoesNotThrow(() -> gateway.resign("g1", Color.Black));
     }
 
     @Test

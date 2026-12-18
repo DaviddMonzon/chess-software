@@ -9,6 +9,10 @@ public record Password(String value) {
         if (length < MIN_LENGTH || length > MAX_LENGTH) throw new IllegalArgumentException("Password must be 15 to 64 characters");
     }
 
+    public void requireDifferentFrom(String nickname) {
+        if (value.equalsIgnoreCase(nickname)) throw new IllegalArgumentException("Password must not be the nickname");
+    }
+
     @Override
     public String toString() {
         return "Password[****]";

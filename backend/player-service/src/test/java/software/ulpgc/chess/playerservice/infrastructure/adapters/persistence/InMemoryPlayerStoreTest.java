@@ -5,6 +5,7 @@ import software.ulpgc.chess.playerservice.architecture.model.Player;
 import software.ulpgc.chess.playerservice.architecture.model.SkillLevel;
 
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -19,6 +20,15 @@ public class InMemoryPlayerStoreTest {
         Player magnus = Player.of("Magnus", SkillLevel.Advanced);
         store.save(magnus);
         assertEquals(Optional.of(magnus), store.load("Magnus"));
+    }
+
+    @Test
+    void allPlayersAreLoaded() {
+        Player magnus = Player.of("Magnus", SkillLevel.Advanced);
+        Player hikaru = Player.of("Hikaru", SkillLevel.Beginner);
+        store.save(magnus);
+        store.save(hikaru);
+        assertEquals(Set.of(magnus, hikaru), Set.copyOf(store.loadAll()));
     }
 
     @Test

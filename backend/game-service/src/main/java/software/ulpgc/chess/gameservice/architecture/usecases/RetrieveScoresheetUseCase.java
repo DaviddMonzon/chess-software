@@ -26,7 +26,7 @@ public class RetrieveScoresheetUseCase {
 
     private Scoresheet scoresheetOf(Game game) {
         List<Position> positions = new GameReplay(game).positions().toList();
-        return Scoresheet.of(algebraicMoves(game, positions), GameResult.of(new GameProgress(game).status(), positions.getLast().state().turn()));
+        return Scoresheet.of(algebraicMoves(game, positions), GameResult.of(new GameProgress(game, positions).status(), positions.getLast().state().turn()));
     }
 
     private List<AlgebraicMove> algebraicMoves(Game game, List<Position> positions) {

@@ -14,6 +14,16 @@ public class PasswordTest {
     }
 
     @Test
+    void passwordEqualToTheNicknameIgnoringCaseIsRejected() {
+        assertThrows(IllegalArgumentException.class, () -> new Password("magnus-carlsen-1990").requireDifferentFrom("Magnus-Carlsen-1990"));
+    }
+
+    @Test
+    void passwordDifferentFromTheNicknameIsAccepted() {
+        assertDoesNotThrow(() -> new Password("correct-horse-battery").requireDifferentFrom("magnus"));
+    }
+
+    @Test
     void rejectsFewerThanFifteenCharacters() {
         assertThrows(IllegalArgumentException.class, () -> new Password("a".repeat(14)));
     }

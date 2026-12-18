@@ -50,6 +50,11 @@ public class UserTest {
     }
 
     @Test
+    void rejectsTheReservedNicknameCurrent() {
+        assertThrows(IllegalArgumentException.class, () -> userNamed("current"));
+    }
+
+    @Test
     void rejectsSymbolAtTheStartOrTheEnd() {
         assertThrows(IllegalArgumentException.class, () -> userNamed("_David"));
         assertThrows(IllegalArgumentException.class, () -> userNamed("David-"));

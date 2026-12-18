@@ -22,7 +22,7 @@ public class ResignMatchUseCaseTest {
     @Test
     void resignationIsForwardedWithThePlayerColor() {
         bobJoins();
-        assertEquals("BlackResigned", resignMatch.execute(id, "bob"));
+        assertEquals(Optional.of(GameResult.WhiteWins), resignMatch.execute(id, "bob").result());
         assertEquals(Color.Black, games.resignedColor());
     }
 
@@ -37,7 +37,7 @@ public class ResignMatchUseCaseTest {
     @Test
     void resigningBeforeAnyMoveAbortsTheMatch() {
         bobJoins();
-        assertEquals("Aborted", resignMatchWith(new FakeGameGateway(Color.White, "Ongoing", 0)).execute(id, "bob"));
+        assertEquals(Optional.of(GameResult.Aborted), resignMatchWith(new FakeGameGateway(Color.White, "Ongoing", 0)).execute(id, "bob").result());
         assertEquals(Optional.of(GameResult.Aborted), store.load(id).orElseThrow().result());
     }
 
@@ -58,7 +58,7 @@ public class ResignMatchUseCaseTest {
 
     @Test
     void resigningWhileAwaitingOpponentCancelsTheMatch() {
-        assertEquals("Aborted", resignMatch.execute(id, "alice"));
+        assertEquals(Optional.of(GameResult.Aborted), resignMatch.execute(id, "alice").result());
         assertEquals(Optional.of(GameResult.Aborted), store.load(id).orElseThrow().result());
         assertEquals(List.of(), players.recorded());
     }

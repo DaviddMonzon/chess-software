@@ -18,7 +18,7 @@ public class InMemoryMatchStore implements MatchStore {
 
     @Override
     public List<Match> loadAwaitingOpponent() {
-        return matches.values().stream().filter(Match::isAwaitingOpponent).toList();
+        return matches.values().stream().filter(Match::isAwaitingOpponent).filter(match -> !match.isFinished()).toList();
     }
 
     @Override

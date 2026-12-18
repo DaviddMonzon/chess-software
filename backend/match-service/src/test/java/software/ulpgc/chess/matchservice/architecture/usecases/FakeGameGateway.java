@@ -45,7 +45,7 @@ public class FakeGameGateway implements GameGateway {
     private Optional<GameResult> resultOf(String status) {
         return switch (status) {
             case "Checkmate" -> Optional.of(turn == Color.White ? GameResult.BlackWins : GameResult.WhiteWins);
-            case "Stalemate", "InsufficientMaterial" -> Optional.of(GameResult.Draw);
+            case "Stalemate", "InsufficientMaterial", "FivefoldRepetition", "SeventyFiveMoveRule" -> Optional.of(GameResult.Draw);
             case "WhiteResigned" -> Optional.of(GameResult.BlackWins);
             case "BlackResigned" -> Optional.of(GameResult.WhiteWins);
             default -> Optional.empty();
@@ -63,10 +63,9 @@ public class FakeGameGateway implements GameGateway {
     }
 
     @Override
-    public String resign(String gameId, Color color) {
+    public void resign(String gameId, Color color) {
         this.resignedColor = color;
         this.status = color + "Resigned";
-        return status;
     }
 
     @Override

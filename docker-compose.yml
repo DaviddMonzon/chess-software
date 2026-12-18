@@ -21,7 +21,9 @@ services:
       retries: 10
 
   game-service:
-    build: backend/game-service
+    build:
+      context: .
+      dockerfile: backend/game-service/Dockerfile
     restart: unless-stopped
     environment:
       DATABASE_URL: jdbc:postgresql://postgres:5432/games
@@ -34,7 +36,9 @@ services:
         condition: service_healthy
 
   match-service:
-    build: backend/match-service
+    build:
+      context: .
+      dockerfile: backend/match-service/Dockerfile
     restart: unless-stopped
     environment:
       DATABASE_URL: jdbc:postgresql://postgres:5432/matches
@@ -50,7 +54,9 @@ services:
         condition: service_healthy
 
   user-service:
-    build: backend/user-service
+    build:
+      context: .
+      dockerfile: backend/user-service/Dockerfile
     restart: unless-stopped
     environment:
       DATABASE_URL: jdbc:postgresql://postgres:5432/users
@@ -65,7 +71,9 @@ services:
         condition: service_healthy
 
   authentication-service:
-    build: backend/authentication-service
+    build:
+      context: .
+      dockerfile: backend/authentication-service/Dockerfile
     restart: unless-stopped
     environment:
       DATABASE_URL: jdbc:postgresql://postgres:5432/authentication
@@ -77,7 +85,9 @@ services:
         condition: service_healthy
 
   player-service:
-    build: backend/player-service
+    build:
+      context: .
+      dockerfile: backend/player-service/Dockerfile
     restart: unless-stopped
     environment:
       DATABASE_URL: jdbc:postgresql://postgres:5432/players

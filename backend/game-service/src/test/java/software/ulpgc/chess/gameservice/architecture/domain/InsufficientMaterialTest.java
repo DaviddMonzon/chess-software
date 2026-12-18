@@ -42,6 +42,16 @@ public class InsufficientMaterialTest {
     }
 
     @Test
+    void bishopsOnSquaresOfTheSameColorAreInsufficient() {
+        assertTrue(new InsufficientMaterial(new Board(Map.of(Square.at("e1"), WhiteKing, Square.at("c1"), WhiteBishop, Square.at("e8"), BlackKing, Square.at("f8"), BlackBishop))).exists());
+    }
+
+    @Test
+    void bishopsOnSquaresOfDifferentColorsAreSufficient() {
+        assertFalse(new InsufficientMaterial(new Board(Map.of(Square.at("e1"), WhiteKing, Square.at("c1"), WhiteBishop, Square.at("e8"), BlackKing, Square.at("c8"), BlackBishop))).exists());
+    }
+
+    @Test
     void initialBoardIsSufficient() {
         assertFalse(new InsufficientMaterial(Board.initial()).exists());
     }

@@ -37,6 +37,11 @@ public class PlayerTest {
     }
 
     @Test
+    void reservedNicknameCurrentIsRejected() {
+        assertThrows(IllegalArgumentException.class, () -> Player.of("current", SkillLevel.Beginner));
+    }
+
+    @Test
     void scoreOtherThanWinDrawOrLossIsRejected() {
         assertThrows(IllegalArgumentException.class, () -> Player.of("Magnus", SkillLevel.Beginner).after(0.7, 10));
     }
