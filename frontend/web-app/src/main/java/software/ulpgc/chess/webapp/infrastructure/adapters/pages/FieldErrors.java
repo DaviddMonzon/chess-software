@@ -17,7 +17,11 @@ public class FieldErrors {
 
     public static Map<String, String> of(RefusedException e) {
         if (!FIELDS.containsKey(e.refusal())) throw e;
-        return Map.of(FIELDS.get(e.refusal()), RefusalText.of(e.refusal()));
+        return Map.of(FIELDS.get(e.refusal()), RefusalText.of(asField(e.refusal())));
+    }
+
+    private static Refusal asField(Refusal refusal) {
+        return refusal == Refusal.INVALID_CREDENTIALS ? Refusal.INCORRECT_PASSWORD : refusal;
     }
 
     public static Map<String, String> attempt(Runnable request) {
