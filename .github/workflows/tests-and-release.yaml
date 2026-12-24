@@ -25,7 +25,9 @@ jobs:
           name: distribution
           path: |
             backend/*/target/*-service.jar
+            frontend/*/target/*-app.jar
             !backend/*/target/original-*.jar
+            !frontend/*/target/original-*.jar
           if-no-files-found: error
 
   release:
@@ -38,9 +40,8 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: distribution
-          path: backend
       - name: Publish release
-        run: gh release create "$VERSION" backend/*/target/*-service.jar --verify-tag --generate-notes
+        run: gh release create "$VERSION" backend/*/target/*-service.jar frontend/*/target/*-app.jar --verify-tag --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
