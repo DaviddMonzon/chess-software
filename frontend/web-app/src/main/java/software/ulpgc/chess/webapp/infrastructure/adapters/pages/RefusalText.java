@@ -23,7 +23,12 @@ public class RefusalText {
             entry(Refusal.OWN_MATCH, "Es tu propia sala."),
             entry(Refusal.NOT_YOUR_TURN, "No es tu turno."),
             entry(Refusal.ILLEGAL_MOVE, "Esa jugada no es legal."),
-            entry(Refusal.GAME_OVER, "La partida ya ha terminado."));
+            entry(Refusal.GAME_OVER, "La partida ya ha terminado."),
+            entry(Refusal.AWAITING_OPPONENT, "Todavía no tienes rival."),
+            entry(Refusal.NOT_A_PLAYER, "No juegas en esta partida."),
+            entry(Refusal.INVALID_SESSION, "Tu sesión ha caducado. Vuelve a entrar."),
+            entry(Refusal.MATCH_NOT_FOUND, "Esa partida ya no está."),
+            entry(Refusal.NOT_FOUND, "Eso ya no está."));
 
     public static String of(Refusal refusal) {
         return TEXTS.getOrDefault(refusal, "No se ha podido completar.");
