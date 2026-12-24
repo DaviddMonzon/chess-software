@@ -65,7 +65,7 @@ public class ServiceClient {
     }
 
     private HttpRequest.Builder request(String path) {
-        return HttpRequest.newBuilder(URI.create(url + path)).timeout(timeout).setHeader("Content-Type", "application/json");
+        return HttpRequest.newBuilder(URI.create(url + path)).timeout(timeout).setHeader("Content-Type", "application/json").setHeader("Accept", "application/json");
     }
 
     private HttpRequest.Builder authorized(String path, String token) {
