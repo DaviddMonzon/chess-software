@@ -172,9 +172,18 @@ function askPromotion(candidates) {
 async function send(move) {
   view.selected = null;
   const response = await post(`/matches/${match.id}/moves`, move);
-  view.pending = response.ok ? null : (await response.json()).error;
+  if (response.status === 401) return location.assign('/login');
+  view.pending = response.ok ? null : await errorOf(response);
   await poll();
   if (view.pending) setTimeout(() => { view.pending = null; render(); }, 3000);
+}
+
+async function errorOf(response) {
+  try {
+    return (await response.json()).error;
+  } catch (error) {
+    return 'No se ha podido enviar la jugada. Inténtalo de nuevo.';
+  }
 }
 
 function post(url, body) {
