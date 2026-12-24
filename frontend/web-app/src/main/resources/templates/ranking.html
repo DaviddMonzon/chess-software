@@ -1,0 +1,32 @@
+{{> header}}
+<div class="heading">
+<div><h1>Ranking <span class="count">{{total}}</span></h1></div>
+</div>
+<main class="columns">
+<section>
+<table>
+<thead><tr><th style="padding-left: 14px; width: 60px">#</th><th>Jugador</th><th>Partidas</th><th class="end" style="padding-right: 14px">Rating</th></tr></thead>
+<tbody>
+{{#rows}}
+<tr{{#mine}} class="mine marked"{{/mine}}>
+<td class="mono {{#mine}}live{{/mine}}" style="padding-left: 14px; {{^mine}}color: var(--faint){{/mine}}">{{position}}</td>
+<td>{{#mine}}<b>{{nickname}}</b>{{/mine}}{{^mine}}<a href="/players/{{nickname}}">{{nickname}}</a>{{/mine}}</td>
+<td class="mono muted">{{gamesPlayed}}</td>
+<td class="mono end" style="padding-right: 14px">{{rating}}</td>
+</tr>
+{{/rows}}
+{{^rows}}<tr><td colspan="4" class="empty">Nadie ha terminado una partida todavía.</td></tr>{{/rows}}
+</tbody>
+</table>
+</section>
+<aside>
+<span style="font-size: 13px; color: var(--faint)">Tu posición</span>
+{{#position}}<div style="display: flex; align-items: baseline; gap: 10px; margin-top: 2px"><span style="font-family: Spectral, serif; font-size: 64px; font-weight: 600; line-height: 1">{{position}}</span><span style="font-size: 16px; color: var(--muted)">de {{total}}</span></div>{{/position}}
+{{^position}}<span style="font-family: Spectral, serif; font-size: 24px; font-weight: 600; margin-top: 6px">{{#newcomer}}Juega tu primera partida{{/newcomer}}{{^newcomer}}Fuera de los 100 primeros{{/newcomer}}</span>{{/position}}
+<div class="facts" style="grid-template-columns: 1fr auto; margin-top: 24px">
+<span>Rating</span><span class="mono">{{me.rating}}</span>
+<span>Tu mejor rating</span><span class="mono">{{me.peakRating}}</span>
+</div>
+</aside>
+</main>
+{{> footer}}

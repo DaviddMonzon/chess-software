@@ -1,0 +1,41 @@
+{{> head}}
+</head>
+<body>
+<main class="night wide">
+{{> knight}}
+<span class="wordmark">chess-software</span>
+<section class="signup">
+<span class="hello">Nueva cuenta</span>
+<h1>Tu sitio en el tablero.</h1>
+<form method="post" action="/signup" novalidate>
+<div class="grid">
+<div>
+<div class="fld"><label for="nickname">Nickname</label><input id="nickname" name="nickname" value="{{form.nickname}}" autocomplete="username">{{#errors.nickname}}<span class="error">{{errors.nickname}}</span>{{/errors.nickname}}</div>
+<div class="fld"><label for="email">Correo</label><input id="email" name="email" type="email" value="{{form.email}}" autocomplete="email">{{#errors.email}}<span class="error">{{errors.email}}</span>{{/errors.email}}</div>
+<div class="fld"><label for="newPassword">Contraseña</label><input id="newPassword" name="newPassword" type="password" placeholder="Mínimo 15 caracteres" autocomplete="new-password">{{#errors.newPassword}}<span class="error">{{errors.newPassword}}</span>{{/errors.newPassword}}</div>
+<div class="fld"><label for="repeatPassword">Repetir contraseña</label><input id="repeatPassword" name="repeatPassword" type="password" autocomplete="new-password">{{#errors.repeatPassword}}<span class="error">{{errors.repeatPassword}}</span>{{/errors.repeatPassword}}</div>
+</div>
+<div>
+<div class="fld"><label for="name">Nombre</label><input id="name" name="name" value="{{form.profile.name}}" autocomplete="given-name">{{#errors.name}}<span class="error">{{errors.name}}</span>{{/errors.name}}</div>
+<div class="pair">
+<div class="fld"><label for="birthDate">Fecha de nacimiento</label><input id="birthDate" name="birthDate" type="date" value="{{form.profile.birthDate}}">{{#errors.birthDate}}<span class="error">{{errors.birthDate}}</span>{{/errors.birthDate}}</div>
+<div class="fld"><span class="label">Género</span><div class="chips">
+<input id="male" type="radio" name="gender" value="Male"{{#form.profile.isMale}} checked{{/form.profile.isMale}}><label for="male">Hombre</label>
+<input id="female" type="radio" name="gender" value="Female"{{#form.profile.isFemale}} checked{{/form.profile.isFemale}}><label for="female">Mujer</label>
+</div>{{#errors.gender}}<span class="error">{{errors.gender}}</span>{{/errors.gender}}</div>
+</div>
+<div class="fld"><span class="label">Tu nivel (fija el rating inicial)</span><div class="chips">
+{{#form.levels}}<input id="{{value}}" type="radio" name="skillLevel" value="{{value}}"{{#selected}} checked{{/selected}}><label for="{{value}}">{{label}} <span class="mono">{{rating}}</span></label>{{/form.levels}}
+</div>{{#errors.skillLevel}}<span class="error">{{errors.skillLevel}}</span>{{/errors.skillLevel}}</div>
+<div class="fld"><label for="photoUrl">Foto (enlace, opcional)</label><input id="photoUrl" name="photoUrl" value="{{form.profile.photoUrl}}" placeholder="https://…">{{#errors.photoUrl}}<span class="error">{{errors.photoUrl}}</span>{{/errors.photoUrl}}</div>
+</div>
+</div>
+<div class="send">
+<button class="btn" type="submit" style="width: 330px; padding: 14px 0">Crear cuenta</button>
+<p class="alternative">¿Ya tienes cuenta? <a class="lnk" href="/login">Inicia sesión</a></p>
+</div>
+</form>
+</section>
+</main>
+</body>
+</html>

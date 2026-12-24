@@ -1,0 +1,37 @@
+{{> header}}
+<div class="heading">
+<div><h1>Salas <span class="count">{{count}}</span></h1><p>Únete a una partida o crea la tuya.</p></div>
+<form method="post" action="/rooms"><button class="btn" type="submit">Crear sala</button></form>
+</div>
+<main class="columns">
+<section>
+<table>
+<thead><tr><th class="first">Sala</th><th>Creada por</th><th>Rating</th><th style="padding-left: 40px">Esperando</th><th></th></tr></thead>
+<tbody id="rooms">
+{{#rooms}}
+<tr{{#mine}} class="mine"{{/mine}}>
+<td class="mono first">{{#mine}}<a class="live" href="/matches/{{id}}">{{room}}</a>{{/mine}}{{^mine}}<span class="muted">{{room}}</span>{{/mine}}</td>
+<td>{{#mine}}<b>{{creator}}</b>{{/mine}}{{^mine}}<a href="/players/{{creator}}">{{creator}}</a>{{/mine}}</td>
+<td class="mono">{{rating}}</td>
+<td class="muted" style="padding-left: 40px">{{#mine}}Tu sala · esperando rival{{/mine}}{{^mine}}{{waiting}}{{/mine}}</td>
+<td class="end">{{#mine}}<button class="lnk danger" type="button" data-cancel="{{id}}">Cancelar</button>{{/mine}}{{^mine}}<form method="post" action="/matches/{{id}}/join" style="margin: 0"><button class="lnk" type="submit">Unirse</button></form>{{/mine}}</td>
+</tr>
+{{/rooms}}
+{{^rooms}}<tr><td colspan="5" class="empty">No hay salas esperando. Crea la tuya y espera a tu rival.</td></tr>{{/rooms}}
+</tbody>
+</table>
+<p class="note">Quien crea la sala juega con blancas.</p>
+</section>
+<aside>
+{{#me}}
+<div style="display: flex; align-items: baseline; justify-content: space-between"><span style="font-size: 20px; font-weight: 600">{{nickname}}</span><span class="mono" style="font-size: 18px">{{rating}}</span></div>
+<span style="font-size: 13px; color: var(--faint); margin-top: 4px">{{summary}}</span>
+{{/me}}
+<h2 style="margin: 28px 0 4px; font-size: 13px; font-weight: 400; color: var(--faint)">Últimas partidas</h2>
+{{#recent}}<div class="line"><span>{{rival}}</span><span class="{{outcome.tone}}">{{outcome.label}}</span></div>{{/recent}}
+{{^recent}}<p style="margin: 10px 0 0; font-size: 14px; color: var(--faint)">Todavía no has terminado ninguna partida.</p>{{/recent}}
+<a class="lnk" href="/profile" style="align-self: flex-start; margin-top: 16px; font-size: 14px">Ver historial</a>
+</aside>
+</main>
+<script src="/rooms.js" defer></script>
+{{> footer}}

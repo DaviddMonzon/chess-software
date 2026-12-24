@@ -1,0 +1,7 @@
+<div class="card" data-color="{{color}}">
+<div class="who">
+<span class="avatar{{#isWaiting}} unknown{{/isWaiting}}">{{#photoUrl}}<img src="{{photoUrl}}" alt="">{{/photoUrl}}{{^photoUrl}}{{initial}}{{/photoUrl}}</span>
+<div>{{#isWaiting}}<span class="name waiting">Esperando rival…</span>{{/isWaiting}}{{^isWaiting}}<a class="name" href="/players/{{nickname}}">{{nickname}}</a><span class="mono rating">{{rating}}</span>{{/isWaiting}}</div>
+</div>
+{{^isWaiting}}<div class="captures"><span>Capturas</span><span class="taken"></span></div>{{/isWaiting}}
+</div>

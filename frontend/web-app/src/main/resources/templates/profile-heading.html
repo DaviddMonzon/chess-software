@@ -1,0 +1,17 @@
+<div class="heading">
+<div style="display: flex; align-items: center; gap: 22px">
+<span class="portrait">{{#header.photoUrl}}<img src="{{header.photoUrl}}" alt="">{{/header.photoUrl}}{{^header.photoUrl}}{{header.initial}}{{/header.photoUrl}}</span>
+<div><h1>{{header.nickname}}</h1>{{#header.name}}<p>{{header.name}}</p>{{/header.name}}</div>
+</div>
+{{#header.stats}}
+<div class="stats">
+<div><b>{{rating}}</b><span>rating actual</span></div>
+<div><b class="muted">{{peakRating}}</b><span>mejor rating</span></div>
+<hr>
+<div><b>{{gamesPlayed}}</b><span>partidas</span></div>
+<div><b class="won">{{wins}}</b><span>ganadas</span></div>
+<div><b class="muted">{{draws}}</b><span>tablas</span></div>
+<div><b class="lost">{{losses}}</b><span>perdidas</span></div>
+</div>
+{{/header.stats}}
+</div>
