@@ -22,6 +22,13 @@ class RefusalsTest {
     }
 
     @Test
+    void errorsFromOtherServicesShareTheSameRefusal() {
+        assertEquals(Refusal.ACCOUNT_EXISTS, refusalOf(409, "User already exists: david_ms"));
+        assertEquals(Refusal.ILLEGAL_MOVE, refusalOf(400, "No piece at e4"));
+        assertEquals(Refusal.ILLEGAL_MOVE, refusalOf(400, "Invalid promotion: WhiteKing"));
+    }
+
+    @Test
     void unknownNotFoundIsANotFoundRefusal() {
         assertEquals(Refusal.NOT_FOUND, refusalOf(404, "Game not found: g1"));
     }
