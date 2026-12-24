@@ -99,5 +99,25 @@ services:
       postgres:
         condition: service_healthy
 
+  web-app:
+    build:
+      context: .
+      dockerfile: frontend/web-app/Dockerfile
+    restart: unless-stopped
+    environment:
+      GAME_SERVICE_URL: http://game-service:8080
+      MATCH_SERVICE_URL: http://match-service:8081
+      USER_SERVICE_URL: http://user-service:8082
+      AUTHENTICATION_SERVICE_URL: http://authentication-service:8083
+      PLAYER_SERVICE_URL: http://player-service:8084
+    ports:
+      - "80:8085"
+    depends_on:
+      - game-service
+      - match-service
+      - user-service
+      - authentication-service
+      - player-service
+
 volumes:
   postgres-data:
