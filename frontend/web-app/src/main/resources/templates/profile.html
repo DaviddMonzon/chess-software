@@ -1,0 +1,78 @@
+{{> header}}
+{{> profile-heading}}
+<main class="columns">
+<section>
+{{> history}}
+</section>
+<aside>
+{{#showsData}}
+<div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px"><h2 style="margin: 0">Tus datos</h2><a class="lnk" href="/profile/edit" style="font-size: 14px">Editar</a></div>
+<div class="facts">
+<span>Nombre</span><span>{{data.name}}</span>
+<span>Nacimiento</span><span>{{birthDate}}</span>
+<span>Género</span><span>{{gender}}</span>
+<span>Foto</span>{{#data.photoUrl}}<span><a class="lnk" href="{{data.photoUrl}}" target="_blank" rel="noopener">Ver foto</a></span>{{/data.photoUrl}}{{^data.photoUrl}}<span class="muted" style="color: var(--faint)">Sin foto</span>{{/data.photoUrl}}
+</div>
+<h2 style="margin: 30px 0 6px">Cuenta</h2>
+<div class="facts" style="grid-template-columns: 1fr auto">
+<span>Correo</span><span><a class="lnk" href="/profile/email">Cambiar</a></span>
+<span>Contraseña</span><span><a class="lnk" href="/profile/password">Cambiar</a></span>
+</div>
+<a href="/profile/closure" style="margin-top: auto; padding-top: 30px; font-size: 14px; color: var(--rose)">Cerrar la cuenta</a>
+{{/showsData}}
+{{#edits}}
+<h2 style="margin: 0 0 18px">Editar tus datos</h2>
+<form method="post" action="/profile/edit" novalidate>
+{{#input}}
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div class="fld"><label for="name">Nombre</label><input id="name" name="name" value="{{form.name}}">{{#errors.name}}<span class="error">{{errors.name}}</span>{{/errors.name}}</div>
+<div class="fld"><label for="birthDate">Fecha de nacimiento</label><input id="birthDate" name="birthDate" type="date" value="{{form.birthDate}}">{{#errors.birthDate}}<span class="error">{{errors.birthDate}}</span>{{/errors.birthDate}}</div>
+<div class="fld"><span class="label">Género</span><div class="chips">
+<input id="male" type="radio" name="gender" value="Male"{{#form.isMale}} checked{{/form.isMale}}><label for="male" style="padding: 7px 16px">Hombre</label>
+<input id="female" type="radio" name="gender" value="Female"{{#form.isFemale}} checked{{/form.isFemale}}><label for="female" style="padding: 7px 16px">Mujer</label>
+</div>{{#errors.gender}}<span class="error">{{errors.gender}}</span>{{/errors.gender}}</div>
+<div class="fld"><label for="photoUrl">Foto (enlace, opcional)</label><input id="photoUrl" name="photoUrl" value="{{form.photoUrl}}" placeholder="https://…">{{#errors.photoUrl}}<span class="error">{{errors.photoUrl}}</span>{{/errors.photoUrl}}</div>
+</div>
+{{/input}}
+<div style="display: flex; gap: 12px; margin-top: 28px"><a class="btn2" href="/profile">Cancelar</a><button class="btn" type="submit">Guardar</button></div>
+</form>
+{{/edits}}
+{{#changesEmail}}
+<h2 style="margin: 0 0 18px">Cambiar correo</h2>
+<form method="post" action="/profile/email" novalidate>
+{{#input}}
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div class="fld"><label for="email">Correo nuevo</label><input id="email" name="email" type="email" value="{{email}}" autocomplete="email">{{#errors.email}}<span class="error">{{errors.email}}</span>{{/errors.email}}</div>
+<div class="fld"><label for="password">Tu contraseña</label><input id="password" name="password" type="password" autocomplete="current-password">{{#errors.password}}<span class="error">{{errors.password}}</span>{{/errors.password}}</div>
+</div>
+{{/input}}
+<p style="margin: 18px 0 0; font-size: 13px; line-height: 1.5; color: var(--faint)">Te pedimos tu contraseña para confirmar que eres tú.</p>
+<div style="display: flex; gap: 12px; margin-top: 22px"><a class="btn2" href="/profile">Cancelar</a><button class="btn" type="submit">Guardar</button></div>
+</form>
+{{/changesEmail}}
+{{#changesPassword}}
+<h2 style="margin: 0 0 18px">Cambiar contraseña</h2>
+<form method="post" action="/profile/password" novalidate>
+{{#input}}
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div class="fld"><label for="password">Contraseña actual</label><input id="password" name="password" type="password" autocomplete="current-password">{{#errors.password}}<span class="error">{{errors.password}}</span>{{/errors.password}}</div>
+<div class="fld"><label for="newPassword">Contraseña nueva</label><input id="newPassword" name="newPassword" type="password" autocomplete="new-password">{{#errors.newPassword}}<span class="error">{{errors.newPassword}}</span>{{/errors.newPassword}}</div>
+<div class="fld"><label for="repeatPassword">Repetir contraseña nueva</label><input id="repeatPassword" name="repeatPassword" type="password" autocomplete="new-password">{{#errors.repeatPassword}}<span class="error">{{errors.repeatPassword}}</span>{{/errors.repeatPassword}}</div>
+</div>
+{{/input}}
+<div style="display: flex; gap: 12px; margin-top: 22px"><a class="btn2" href="/profile">Cancelar</a><button class="btn" type="submit">Guardar</button></div>
+</form>
+{{/changesPassword}}
+</aside>
+</main>
+{{#closes}}
+<div class="overlay">
+<form class="dialog" role="dialog" aria-labelledby="closure" method="post" action="/profile/closure" novalidate>
+<h2 id="closure">¿Cerrar tu cuenta?</h2>
+<p>No podrás volver a jugar con ella, pero tus partidas seguirán en el historial de tus rivales.</p>
+{{#input}}<div class="fld" style="margin-top: 22px"><label for="password">Tu contraseña</label><input id="password" name="password" type="password" autocomplete="current-password" autofocus>{{#errors.password}}<span class="error">{{errors.password}}</span>{{/errors.password}}</div>{{/input}}
+<div class="actions"><a class="btn2" href="/profile">Cancelar</a><button class="btn danger" type="submit">Cerrar la cuenta</button></div>
+</form>
+</div>
+{{/closes}}
+{{> footer}}

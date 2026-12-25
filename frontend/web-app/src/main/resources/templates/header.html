@@ -1,0 +1,13 @@
+{{> head}}
+</head>
+<body>
+<div class="page">
+<header class="top">
+<a class="wordmark" href="/rooms">chess-software</a>
+<nav aria-label="Principal">
+<a href="/rooms"{{#rooms}} class="active"{{/rooms}}>Salas</a>
+<a href="/ranking"{{#ranking}} class="active"{{/ranking}}>Ranking</a>
+<a href="/profile"{{#profile}} class="active"{{/profile}}>{{nickname}}</a>
+<form method="post" action="/logout"><button class="quiet" type="submit">Cerrar sesión</button></form>
+</nav>
+</header>

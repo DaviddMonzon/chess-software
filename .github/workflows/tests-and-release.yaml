@@ -1,0 +1,48 @@
+name: Tests and release
+
+on:
+  push:
+    branches: ['master', 'develop']
+    tags: ['v*']
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '27'
+      - name: Tests
+        run: mvn test
+      - name: Package
+        run: mvn package -DskipTests
+      - uses: actions/upload-artifact@v7
+        with:
+          name: distribution
+          path: |
+            backend/*/target/*-service.jar
+            frontend/*/target/*-app.jar
+            !backend/*/target/original-*.jar
+            !frontend/*/target/original-*.jar
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/') && github.event.created == true
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: distribution
+      - name: Publish release
+        run: gh release create "$VERSION" backend/*/target/*-service.jar frontend/*/target/*-app.jar --verify-tag --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ github.ref_name }}

@@ -1,0 +1,16 @@
+<h2>Historial</h2>
+<table>
+<thead><tr><th class="first">Fecha</th><th>Rival</th><th>Con</th><th>Resultado</th><th></th></tr></thead>
+<tbody>
+{{#header.history}}
+<tr>
+<td class="mono first muted" style="font-size: 14px">{{date}}</td>
+<td>{{#hasRival}}<a href="/players/{{rival}}">{{rival}}</a>{{/hasRival}}{{^hasRival}}<span class="muted">—</span>{{/hasRival}}</td>
+<td><span class="swatch{{#white}} white{{/white}}"><i></i>{{color}}</span></td>
+<td class="{{outcome.tone}}">{{outcome.label}}</td>
+<td class="end" style="font-size: 14px">{{#outcome.isLive}}{{#own}}<a class="lnk" href="/matches/{{id}}">Volver a la partida</a>{{/own}}{{^own}}<a class="lnk" href="/matches/{{id}}">Ver</a>{{/own}}{{/outcome.isLive}}{{^outcome.isLive}}<a class="lnk" href="/matches/{{id}}">Ver</a>&nbsp;&nbsp;&nbsp;<a class="lnk" href="/matches/{{id}}/scoresheet?download">PGN</a>{{/outcome.isLive}}</td>
+</tr>
+{{/header.history}}
+{{^header.history}}<tr><td colspan="5" class="empty">Todavía no hay partidas.</td></tr>{{/header.history}}
+</tbody>
+</table>

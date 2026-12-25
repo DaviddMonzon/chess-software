@@ -1,0 +1,21 @@
+{{> head}}
+<script src="/greeting.js" defer></script>
+</head>
+<body>
+<main class="night">
+{{> knight}}
+<span class="wordmark">chess-software</span>
+<section class="login">
+<span class="hello" id="greeting">Hola</span>
+<h1>De vuelta al tablero.</h1>
+<form method="post" action="/login" style="display: flex; flex-direction: column; gap: 26px; margin-top: 40px">
+<div class="fld"><label for="login">Nickname o correo</label><input id="login" name="login" value="{{login}}" autocomplete="username" autofocus></div>
+<div class="fld"><label for="password">Contraseña</label><input id="password" name="password" type="password" autocomplete="current-password"></div>
+{{#error}}<p class="problem" role="alert" style="margin: 0">{{error}}</p>{{/error}}
+<button class="btn" type="submit" style="margin-top: 10px; width: 100%; padding: 14px 0">Iniciar sesión</button>
+</form>
+<p class="alternative">¿Primera vez? <a class="lnk" href="/signup">Crea tu cuenta</a></p>
+</section>
+</main>
+</body>
+</html>
