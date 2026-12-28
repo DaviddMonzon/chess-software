@@ -174,9 +174,9 @@ function askPromotion(candidates) {
 
 async function send(move) {
   view.selected = null;
-  const response = await post(`/matches/${match.id}/moves`, move);
-  if (response.status === 401) return location.assign('/login');
-  view.pending = response.ok ? null : await errorOf(response);
+  const response = await post(`/matches/${match.id}/moves`, move).catch(() => null);
+  if (response?.status === 401) return location.assign('/login');
+  view.pending = response?.ok ? null : await errorOf(response);
   await poll();
   if (view.pending) setTimeout(() => { view.pending = null; render(); }, 3000);
 }
