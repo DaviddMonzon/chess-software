@@ -53,7 +53,7 @@ public class FakeBackend {
         return new UserGateway() {
             public void create(String token, Profile profile, SkillLevel level) {
                 calls.add("create profile " + profile.nickname());
-                if (profile.name().equals("Rechazado")) throw new RefusedException(Refusal.MISSING_NAME, "Missing name");
+                if (profile.name().equals("Rechazado")) throw new RefusedException(Refusal.MissingName, "Missing name");
                 profiles.put(profile.nickname(), profile);
                 players.put(profile.nickname(), new Player(profile.nickname(), level.rating(), level.rating(), 0, 0, 0, 0));
             }

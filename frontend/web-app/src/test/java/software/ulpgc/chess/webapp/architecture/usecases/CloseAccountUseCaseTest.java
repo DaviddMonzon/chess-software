@@ -33,7 +33,7 @@ class CloseAccountUseCaseTest {
 
     @Test
     void wrongPasswordKeepsEverything() {
-        assertEquals(Refusal.INVALID_CREDENTIALS, assertThrows(RefusedException.class, () -> useCase.execute(session, "otra")).refusal());
+        assertEquals(Refusal.InvalidCredentials, assertThrows(RefusedException.class, () -> useCase.execute(session, "otra")).refusal());
         assertTrue(backend.profiles.containsKey("ana"));
         assertEquals(List.of(), backend.calls);
     }

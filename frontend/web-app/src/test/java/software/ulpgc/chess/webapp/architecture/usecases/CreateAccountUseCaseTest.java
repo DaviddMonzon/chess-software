@@ -36,7 +36,7 @@ class CreateAccountUseCaseTest {
     @Test
     void closesTheAccountWhenTheProfileIsRejected() {
         RefusedException refusal = assertThrows(RefusedException.class, () -> useCase.execute(registrationOf("Rechazado")));
-        assertEquals(Refusal.MISSING_NAME, refusal.refusal());
+        assertEquals(Refusal.MissingName, refusal.refusal());
         assertFalse(backend.passwords.containsKey("david_ms"));
         assertEquals(List.of("create account david_ms", "create profile david_ms", "close account david_ms"), backend.calls);
     }
@@ -44,7 +44,7 @@ class CreateAccountUseCaseTest {
     @Test
     void takenNicknameCreatesNothing() {
         backend.passwords.put("david_ms", PASSWORD);
-        assertEquals(Refusal.ACCOUNT_EXISTS, assertThrows(RefusedException.class, () -> useCase.execute(registrationOf("David"))).refusal());
+        assertEquals(Refusal.AccountExists, assertThrows(RefusedException.class, () -> useCase.execute(registrationOf("David"))).refusal());
         assertEquals(List.of(), backend.calls);
     }
 }

@@ -31,14 +31,14 @@ public record FakeMatchGateway(FakeBackend backend) implements MatchGateway {
 
     @Override
     public void join(String token, String id) {
-        Match match = byId(id).orElseThrow(() -> new RefusedException(Refusal.MATCH_NOT_FOUND, "Match not found: " + id));
-        if (!match.isWaiting()) throw new RefusedException(Refusal.MATCH_FULL, "Match already has an opponent");
+        Match match = byId(id).orElseThrow(() -> new RefusedException(Refusal.MatchNotFound, "Match not found: " + id));
+        if (!match.isWaiting()) throw new RefusedException(Refusal.MatchFull, "Match already has an opponent");
         replace(match, new Match(id, match.gameId(), match.white(), Optional.of(backend.sessions.get(token)), match.createdAt(), Optional.empty()));
     }
 
     @Override
     public void move(String token, String id, Move move) {
-        if (!move.to().equals("e4")) throw new RefusedException(Refusal.ILLEGAL_MOVE, "Illegal move");
+        if (!move.to().equals("e4")) throw new RefusedException(Refusal.IllegalMove, "Illegal move");
         backend.calls.add("move " + move.from() + move.to());
     }
 

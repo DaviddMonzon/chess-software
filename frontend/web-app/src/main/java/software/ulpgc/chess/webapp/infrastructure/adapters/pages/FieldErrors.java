@@ -9,11 +9,11 @@ import static java.util.Map.entry;
 
 public class FieldErrors {
     private static final Map<Refusal, String> FIELDS = Map.ofEntries(
-            entry(Refusal.ACCOUNT_EXISTS, "nickname"), entry(Refusal.INVALID_NICKNAME, "nickname"),
-            entry(Refusal.EMAIL_IN_USE, "email"), entry(Refusal.INVALID_EMAIL, "email"),
-            entry(Refusal.INVALID_PASSWORD, "newPassword"), entry(Refusal.PASSWORD_IS_NICKNAME, "newPassword"),
-            entry(Refusal.MISSING_NAME, "name"), entry(Refusal.INVALID_BIRTH_DATE, "birthDate"), entry(Refusal.INVALID_PHOTO_URL, "photoUrl"),
-            entry(Refusal.INCORRECT_PASSWORD, "password"), entry(Refusal.INVALID_CREDENTIALS, "password"));
+            entry(Refusal.AccountExists, "nickname"), entry(Refusal.InvalidNickname, "nickname"),
+            entry(Refusal.EmailInUse, "email"), entry(Refusal.InvalidEmail, "email"),
+            entry(Refusal.InvalidPassword, "newPassword"), entry(Refusal.PasswordIsNickname, "newPassword"),
+            entry(Refusal.MissingName, "name"), entry(Refusal.InvalidBirthDate, "birthDate"), entry(Refusal.InvalidPhotoUrl, "photoUrl"),
+            entry(Refusal.IncorrectPassword, "password"), entry(Refusal.InvalidCredentials, "password"));
 
     public static Map<String, String> of(RefusedException e) {
         if (!FIELDS.containsKey(e.refusal())) throw e;
@@ -21,7 +21,7 @@ public class FieldErrors {
     }
 
     private static Refusal asField(Refusal refusal) {
-        return refusal == Refusal.INVALID_CREDENTIALS ? Refusal.INCORRECT_PASSWORD : refusal;
+        return refusal == Refusal.InvalidCredentials ? Refusal.IncorrectPassword : refusal;
     }
 
     public static Map<String, String> attempt(Runnable request) {

@@ -15,10 +15,17 @@ class RefusalsTest {
 
     @Test
     void errorsAreRecognisedByTheirBeginning() {
-        assertEquals(Refusal.ACCOUNT_EXISTS, refusalOf(409, "Account already exists: david_ms"));
-        assertEquals(Refusal.INVALID_PASSWORD, refusalOf(400, "Password must be 15 to 64 characters"));
-        assertEquals(Refusal.PASSWORD_IS_NICKNAME, refusalOf(400, "Password must not be the nickname"));
-        assertEquals(Refusal.INVALID_BIRTH_DATE, refusalOf(400, "Invalid birth date: 2030-01-01"));
+        assertEquals(Refusal.AccountExists, refusalOf(409, "Account already exists: david_ms"));
+        assertEquals(Refusal.InvalidPassword, refusalOf(400, "Password must be 15 to 64 characters"));
+        assertEquals(Refusal.PasswordIsNickname, refusalOf(400, "Password must not be the nickname"));
+        assertEquals(Refusal.InvalidBirthDate, refusalOf(400, "Invalid birth date: 2030-01-01"));
+    }
+
+    @Test
+    void errorsFromOtherServicesShareTheSameRefusal() {
+        assertEquals(Refusal.AccountExists, refusalOf(409, "User already exists: david_ms"));
+        assertEquals(Refusal.IllegalMove, refusalOf(400, "No piece at e4"));
+        assertEquals(Refusal.IllegalMove, refusalOf(400, "Invalid promotion: WhiteKing"));
     }
 
     @Test
@@ -30,7 +37,7 @@ class RefusalsTest {
 
     @Test
     void unknownNotFoundIsANotFoundRefusal() {
-        assertEquals(Refusal.NOT_FOUND, refusalOf(404, "Game not found: g1"));
+        assertEquals(Refusal.NotFound, refusalOf(404, "Game not found: g1"));
     }
 
     @Test

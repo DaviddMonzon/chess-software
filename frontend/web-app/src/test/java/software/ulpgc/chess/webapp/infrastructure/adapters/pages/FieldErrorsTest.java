@@ -13,21 +13,21 @@ class FieldErrorsTest {
     @Test
     void wrongConfirmationPasswordIsShownOnThePasswordField() {
         assertEquals(Map.of("password", "La contraseña no es correcta."), FieldErrors.attempt(() -> {
-            throw new RefusedException(Refusal.INVALID_CREDENTIALS, "Invalid credentials");
+            throw new RefusedException(Refusal.InvalidCredentials, "Invalid credentials");
         }));
     }
 
     @Test
     void takenNicknameIsShownOnTheNicknameField() {
         assertEquals(Map.of("nickname", "Ese nickname ya está cogido."), FieldErrors.attempt(() -> {
-            throw new RefusedException(Refusal.ACCOUNT_EXISTS, "Account already exists: ana");
+            throw new RefusedException(Refusal.AccountExists, "Account already exists: ana");
         }));
     }
 
     @Test
     void refusalsWithoutFieldGoUp() {
         assertThrows(RefusedException.class, () -> FieldErrors.attempt(() -> {
-            throw new RefusedException(Refusal.NOT_YOUR_TURN, "Not your turn");
+            throw new RefusedException(Refusal.NotYourTurn, "Not your turn");
         }));
     }
 

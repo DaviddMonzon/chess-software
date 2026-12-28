@@ -32,7 +32,7 @@ public class HttpGameGateway implements GameGateway {
     }
 
     private String bodyOf(String path) {
-        return client.find(path).orElseThrow(() -> new RefusedException(Refusal.NOT_FOUND, "Game not found"));
+        return client.find(path).orElseThrow(() -> new RefusedException(Refusal.NotFound, "Game not found"));
     }
 
     private static String pathOf(String id) {
