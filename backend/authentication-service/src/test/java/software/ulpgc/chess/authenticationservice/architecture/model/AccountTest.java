@@ -16,7 +16,7 @@ public class AccountTest {
     @Test
     void acceptsUsualEmails() {
         assertDoesNotThrow(() -> accountWith("david@gmail.com"));
-        assertDoesNotThrow(() -> accountWith("david.monzon+chess@ulpgc.es"));
+        assertDoesNotThrow(() -> accountWith("player+chess@example.com"));
     }
 
     @Test
