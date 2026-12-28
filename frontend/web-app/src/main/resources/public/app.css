@@ -33,7 +33,7 @@ button{font:inherit}
 .lnk:hover{border-bottom-color:var(--text);color:var(--bright)}
 .lnk.danger{color:var(--rose);border-bottom-color:var(--rose-line)}
 .btn{font-size:15px;font-weight:600;padding:11px 22px;cursor:pointer;border:1px solid var(--text);background:var(--text);color:var(--background)}
-.btn:hover{background:var(--bright)}
+.btn:hover{background:var(--bright);color:var(--background)}
 .btn2{font-size:15px;font-weight:600;padding:11px 22px;cursor:pointer;border:1px solid var(--strong-rule);background:none;color:var(--text);display:inline-block}
 .btn2:hover{border-color:var(--text)}
 .btn.danger{background:var(--rose);border-color:var(--rose)}
