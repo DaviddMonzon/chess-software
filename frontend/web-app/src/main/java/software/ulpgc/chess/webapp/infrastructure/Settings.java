@@ -8,6 +8,10 @@ import java.util.Optional;
 public record Settings(Map<String, String> environment) {
     public static final Duration TIMEOUT = Duration.ofSeconds(10);
 
+    public Settings {
+        environment = Map.copyOf(environment);
+    }
+
     public int port() {
         return Integer.parseInt(valueOf("PORT", "8085"));
     }
