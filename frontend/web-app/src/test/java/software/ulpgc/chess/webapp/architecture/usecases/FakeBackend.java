@@ -72,7 +72,7 @@ public class FakeBackend {
 
             public void delete(String token) {
                 calls.add("delete profile " + sessions.get(token));
-                profiles.remove(sessions.get(token));
+                if (profiles.remove(sessions.get(token)) == null) throw new RefusedException(Refusal.NotFound, "User not found");
             }
         };
     }

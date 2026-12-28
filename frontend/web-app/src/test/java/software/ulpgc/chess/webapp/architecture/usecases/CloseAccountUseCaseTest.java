@@ -37,4 +37,11 @@ class CloseAccountUseCaseTest {
         assertTrue(backend.profiles.containsKey("ana"));
         assertEquals(List.of(), backend.calls);
     }
+
+    @Test
+    void retryAfterTheProfileWasDeletedStillClosesTheAccount() {
+        backend.profiles.remove("ana");
+        useCase.execute(session, "una-clave-bastante-larga");
+        assertEquals(List.of("delete profile ana", "close account ana"), backend.calls);
+    }
 }
