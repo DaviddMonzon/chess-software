@@ -13,8 +13,8 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CreateAccountUseCaseTest {
     private static final String PASSWORD = "una-clave-bastante-larga";
@@ -34,16 +34,24 @@ class CreateAccountUseCaseTest {
     }
 
     @Test
-    void closesTheAccountWhenTheProfileIsRejected() {
+    void rejectedProfileKeepsTheAccountForTheRetry() {
         RefusedException refusal = assertThrows(RefusedException.class, () -> useCase.execute(registrationOf("Rechazado")));
         assertEquals(Refusal.MissingName, refusal.refusal());
-        assertFalse(backend.passwords.containsKey("david_ms"));
-        assertEquals(List.of("create account david_ms", "create profile david_ms", "close account david_ms"), backend.calls);
+        assertTrue(backend.passwords.containsKey("david_ms"));
+        assertEquals(List.of("create account david_ms", "create profile david_ms"), backend.calls);
     }
 
     @Test
-    void takenNicknameCreatesNothing() {
-        backend.passwords.put("david_ms", PASSWORD);
+    void retryAfterARejectedProfileCompletesTheRegistration() {
+        assertThrows(RefusedException.class, () -> useCase.execute(registrationOf("Rechazado")));
+        String token = useCase.execute(registrationOf("David"));
+        assertEquals("david_ms", backend.sessions.get(token));
+        assertEquals("David", backend.profiles.get("david_ms").name());
+    }
+
+    @Test
+    void takenNicknameWithAnotherPasswordCreatesNothing() {
+        backend.passwords.put("david_ms", "otra-clave-bastante-larga");
         assertEquals(Refusal.AccountExists, assertThrows(RefusedException.class, () -> useCase.execute(registrationOf("David"))).refusal());
         assertEquals(List.of(), backend.calls);
     }

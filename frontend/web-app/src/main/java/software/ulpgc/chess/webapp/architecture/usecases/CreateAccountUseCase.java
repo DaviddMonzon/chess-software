@@ -2,6 +2,7 @@ package software.ulpgc.chess.webapp.architecture.usecases;
 
 import software.ulpgc.chess.webapp.architecture.model.Registration;
 import software.ulpgc.chess.webapp.architecture.ports.AuthenticationGateway;
+import software.ulpgc.chess.webapp.architecture.ports.Refusal;
 import software.ulpgc.chess.webapp.architecture.ports.RefusedException;
 import software.ulpgc.chess.webapp.architecture.ports.UserGateway;
 
@@ -15,14 +16,26 @@ public class CreateAccountUseCase {
     }
 
     public String execute(Registration registration) {
-        authentication.createAccount(registration.nickname(), registration.email(), registration.password());
-        String token = authentication.logIn(registration.nickname(), registration.password());
+        String token = sessionOf(registration);
+        users.create(token, registration.profile(), registration.skillLevel());
+        return token;
+    }
+
+    private String sessionOf(Registration registration) {
         try {
-            users.create(token, registration.profile(), registration.skillLevel());
-            return token;
+            authentication.createAccount(registration.nickname(), registration.email(), registration.password());
+            return authentication.logIn(registration.nickname(), registration.password());
         } catch (RefusedException e) {
-            authentication.close(token, registration.password());
-            throw e;
+            if (e.refusal() != Refusal.AccountExists) throw e;
+            return resumedSessionOf(registration, e);
+        }
+    }
+
+    private String resumedSessionOf(Registration registration, RefusedException taken) {
+        try {
+            return authentication.logIn(registration.nickname(), registration.password());
+        } catch (RefusedException e) {
+            throw taken;
         }
     }
 }
