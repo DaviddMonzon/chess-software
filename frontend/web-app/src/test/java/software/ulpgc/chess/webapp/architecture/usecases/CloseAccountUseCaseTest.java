@@ -33,8 +33,15 @@ class CloseAccountUseCaseTest {
 
     @Test
     void wrongPasswordKeepsEverything() {
-        assertEquals(Refusal.INVALID_CREDENTIALS, assertThrows(RefusedException.class, () -> useCase.execute(session, "otra")).refusal());
+        assertEquals(Refusal.InvalidCredentials, assertThrows(RefusedException.class, () -> useCase.execute(session, "otra")).refusal());
         assertTrue(backend.profiles.containsKey("ana"));
         assertEquals(List.of(), backend.calls);
+    }
+
+    @Test
+    void retryAfterTheProfileWasDeletedStillClosesTheAccount() {
+        backend.profiles.remove("ana");
+        useCase.execute(session, "una-clave-bastante-larga");
+        assertEquals(List.of("delete profile ana", "close account ana"), backend.calls);
     }
 }

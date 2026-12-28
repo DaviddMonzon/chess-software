@@ -3,18 +3,18 @@ package software.ulpgc.chess.webapp.infrastructure.adapters.endpoints;
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
 import io.javalin.http.HttpStatus;
-import software.ulpgc.chess.webapp.architecture.ports.AuthenticationGateway;
 import software.ulpgc.chess.webapp.architecture.ports.RefusedException;
+import software.ulpgc.chess.webapp.architecture.usecases.LogInUseCase;
 import software.ulpgc.chess.webapp.infrastructure.adapters.pages.Form;
 import software.ulpgc.chess.webapp.infrastructure.adapters.pages.LogInPage;
 import software.ulpgc.chess.webapp.infrastructure.adapters.pages.RefusalText;
 
 public class LogInEndPoint implements Handler {
-    private final AuthenticationGateway authentication;
+    private final LogInUseCase logIn;
     private final Site site;
 
-    public LogInEndPoint(AuthenticationGateway authentication, Site site) {
-        this.authentication = authentication;
+    public LogInEndPoint(LogInUseCase logIn, Site site) {
+        this.logIn = logIn;
         this.site = site;
     }
 
@@ -31,7 +31,7 @@ public class LogInEndPoint implements Handler {
 
     private void attempt(Context context, Form form) {
         try {
-            SessionCookie.start(context, authentication.logIn(form.get("login"), form.secret("password")));
+            SessionCookie.start(context, logIn.execute(form.get("login"), form.secret("password")));
             context.redirect("/rooms", HttpStatus.SEE_OTHER);
         } catch (RefusedException e) {
             refuse(context, form, RefusalText.of(e.refusal()));

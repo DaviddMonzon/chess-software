@@ -6,11 +6,9 @@ import javax.sql.DataSource;
 import java.util.Map;
 import java.util.Optional;
 
-public class Settings {
-    private final Map<String, String> environment;
-
-    public Settings(Map<String, String> environment) {
-        this.environment = Map.copyOf(environment);
+public record Settings(Map<String, String> environment) {
+    public Settings {
+        environment = Map.copyOf(environment);
     }
 
     public int port() {

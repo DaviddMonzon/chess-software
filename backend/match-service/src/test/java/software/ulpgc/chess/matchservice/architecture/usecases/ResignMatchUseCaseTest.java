@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class ResignMatchUseCaseTest {
+    private final MatchLocks locks = new MatchLocks();
     private final InMemoryMatchStore store = new InMemoryMatchStore();
     private final FakeGameGateway games = new FakeGameGateway(Color.White);
     private final FakePlayerGateway players = new FakePlayerGateway();
@@ -87,10 +88,10 @@ public class ResignMatchUseCaseTest {
     }
 
     private ResignMatchUseCase resignMatchWith(FakeGameGateway gateway) {
-        return new ResignMatchUseCase(store, gateway, new MatchCompletion(store, players));
+        return new ResignMatchUseCase(store, gateway, new MatchCompletion(store, players), locks);
     }
 
     private void bobJoins() {
-        new JoinMatchUseCase(store, players).execute(id, "bob");
+        new JoinMatchUseCase(store, players, locks).execute(id, "bob");
     }
 }

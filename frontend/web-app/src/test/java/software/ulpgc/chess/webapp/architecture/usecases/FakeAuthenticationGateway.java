@@ -9,14 +9,14 @@ import java.util.Optional;
 public record FakeAuthenticationGateway(FakeBackend backend) implements AuthenticationGateway {
     @Override
     public void createAccount(String nickname, String email, String password) {
-        if (backend.passwords.containsKey(nickname)) throw new RefusedException(Refusal.ACCOUNT_EXISTS, "Account already exists: " + nickname);
+        if (backend.passwords.containsKey(nickname)) throw new RefusedException(Refusal.AccountExists, "Account already exists: " + nickname);
         backend.calls.add("create account " + nickname);
         backend.passwords.put(nickname, password);
     }
 
     @Override
     public String logIn(String login, String password) {
-        if (!password.equals(backend.passwords.get(login))) throw new RefusedException(Refusal.INVALID_CREDENTIALS, "Invalid credentials");
+        if (!password.equals(backend.passwords.get(login))) throw new RefusedException(Refusal.InvalidCredentials, "Invalid credentials");
         String token = "token-" + login + "-" + backend.sessions.size();
         backend.sessions.put(token, login);
         return token;
@@ -52,6 +52,6 @@ public record FakeAuthenticationGateway(FakeBackend backend) implements Authenti
     }
 
     private void confirm(String token, String password) {
-        if (!password.equals(backend.passwords.get(backend.sessions.get(token)))) throw new RefusedException(Refusal.INCORRECT_PASSWORD, "Incorrect password");
+        if (!password.equals(backend.passwords.get(backend.sessions.get(token)))) throw new RefusedException(Refusal.IncorrectPassword, "Incorrect password");
     }
 }

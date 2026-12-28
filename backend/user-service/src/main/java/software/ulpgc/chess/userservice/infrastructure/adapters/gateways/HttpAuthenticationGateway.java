@@ -2,17 +2,20 @@ package software.ulpgc.chess.userservice.infrastructure.adapters.gateways;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+import software.ulpgc.chess.userservice.architecture.ports.AuthenticationGateway;
+import software.ulpgc.chess.userservice.architecture.usecases.InvalidSessionException;
 
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
-public class HttpAuthenticationGateway {
+public class HttpAuthenticationGateway implements AuthenticationGateway {
     private final HttpServiceClient client;
 
     public HttpAuthenticationGateway(String url) {
         this.client = new HttpServiceClient("Authentication", url);
     }
 
+    @Override
     public String nicknameOf(String token) {
         return new Gson().fromJson(checked(client.send(sessionRequest(token))), JsonObject.class).get("nickname").getAsString();
     }

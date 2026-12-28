@@ -16,7 +16,7 @@ class RefusalTextTest {
 
     @Test
     void matchRefusalsAreExplained() {
-        assertEquals("Todavía no tienes rival.", RefusalText.of(Refusal.AWAITING_OPPONENT));
-        assertEquals("No juegas en esta partida.", RefusalText.of(Refusal.NOT_A_PLAYER));
+        assertEquals("Todavía no tienes rival.", RefusalText.of(Refusal.AwaitingOpponent));
+        assertEquals("No juegas en esta partida.", RefusalText.of(Refusal.NotAPlayer));
     }
 }

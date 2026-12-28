@@ -1,7 +1,7 @@
 package software.ulpgc.chess.matchservice.infrastructure.adapters.endpoints;
 
 import org.junit.jupiter.api.Test;
-import software.ulpgc.chess.matchservice.infrastructure.adapters.gateways.InvalidSessionException;
+import software.ulpgc.chess.matchservice.architecture.usecases.InvalidSessionException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;

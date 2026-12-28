@@ -32,7 +32,6 @@ public class Main {
         Site site = new Site(clock);
         config.staticFiles.add("/public", Location.CLASSPATH);
         Routes.registerIn(config, gateways, site);
-        config.routes.get("/health", context -> context.result("OK"));
         ErrorPages.registerIn(config, site);
     }
 }

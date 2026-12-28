@@ -4,6 +4,7 @@ import io.javalin.Javalin;
 import io.javalin.http.Context;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import software.ulpgc.chess.matchservice.architecture.usecases.InvalidSessionException;
 
 import java.io.UncheckedIOException;
 

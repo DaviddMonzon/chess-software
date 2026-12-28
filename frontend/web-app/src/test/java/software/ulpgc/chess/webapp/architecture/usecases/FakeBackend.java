@@ -53,7 +53,7 @@ public class FakeBackend {
         return new UserGateway() {
             public void create(String token, Profile profile, SkillLevel level) {
                 calls.add("create profile " + profile.nickname());
-                if (profile.name().equals("Rechazado")) throw new RefusedException(Refusal.MISSING_NAME, "Missing name");
+                if (profile.name().equals("Rechazado")) throw new RefusedException(Refusal.MissingName, "Missing name");
                 profiles.put(profile.nickname(), profile);
                 players.put(profile.nickname(), new Player(profile.nickname(), level.rating(), level.rating(), 0, 0, 0, 0));
             }
@@ -72,7 +72,7 @@ public class FakeBackend {
 
             public void delete(String token) {
                 calls.add("delete profile " + sessions.get(token));
-                profiles.remove(sessions.get(token));
+                if (profiles.remove(sessions.get(token)) == null) throw new RefusedException(Refusal.NotFound, "User not found");
             }
         };
     }

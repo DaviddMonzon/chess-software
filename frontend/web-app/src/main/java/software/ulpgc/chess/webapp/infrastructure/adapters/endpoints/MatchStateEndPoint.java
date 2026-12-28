@@ -7,8 +7,8 @@ import software.ulpgc.chess.webapp.architecture.model.Match;
 import software.ulpgc.chess.webapp.architecture.model.MatchState;
 import software.ulpgc.chess.webapp.architecture.model.Player;
 import software.ulpgc.chess.webapp.architecture.model.Session;
-import software.ulpgc.chess.webapp.architecture.ports.PlayerGateway;
 import software.ulpgc.chess.webapp.architecture.usecases.RetrieveMatchStateUseCase;
+import software.ulpgc.chess.webapp.architecture.usecases.RetrievePlayerUseCase;
 import software.ulpgc.chess.webapp.infrastructure.adapters.pages.MatchStateJson;
 
 import java.util.Map;
@@ -18,11 +18,11 @@ import java.util.stream.Stream;
 
 public class MatchStateEndPoint implements SignedInHandler {
     private final RetrieveMatchStateUseCase useCase;
-    private final PlayerGateway players;
+    private final RetrievePlayerUseCase retrievePlayer;
 
-    public MatchStateEndPoint(RetrieveMatchStateUseCase useCase, PlayerGateway players) {
+    public MatchStateEndPoint(RetrieveMatchStateUseCase useCase, RetrievePlayerUseCase retrievePlayer) {
         this.useCase = useCase;
-        this.players = players;
+        this.retrievePlayer = retrievePlayer;
     }
 
     @Override
@@ -33,7 +33,7 @@ public class MatchStateEndPoint implements SignedInHandler {
     }
 
     private Map<String, Integer> ratingsOf(Match match) {
-        return Stream.concat(Stream.of(match.white()), match.black().stream()).map(players::byNickname).flatMap(Optional::stream)
+        return Stream.concat(Stream.of(match.white()), match.black().stream()).map(retrievePlayer::execute).flatMap(Optional::stream)
                 .collect(Collectors.toMap(Player::nickname, Player::rating, (first, _) -> first));
     }
 }

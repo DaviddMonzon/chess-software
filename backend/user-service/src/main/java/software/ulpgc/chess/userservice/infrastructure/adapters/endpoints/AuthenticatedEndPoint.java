@@ -2,14 +2,14 @@ package software.ulpgc.chess.userservice.infrastructure.adapters.endpoints;
 
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
-import software.ulpgc.chess.userservice.infrastructure.adapters.gateways.HttpAuthenticationGateway;
+import software.ulpgc.chess.userservice.architecture.ports.AuthenticationGateway;
 
 public class AuthenticatedEndPoint implements Handler {
     private static final String NICKNAME = "nickname";
-    private final HttpAuthenticationGateway authentication;
+    private final AuthenticationGateway authentication;
     private final Handler endPoint;
 
-    public AuthenticatedEndPoint(HttpAuthenticationGateway authentication, Handler endPoint) {
+    public AuthenticatedEndPoint(AuthenticationGateway authentication, Handler endPoint) {
         this.authentication = authentication;
         this.endPoint = endPoint;
     }

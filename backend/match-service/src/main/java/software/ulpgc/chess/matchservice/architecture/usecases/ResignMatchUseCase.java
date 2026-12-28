@@ -11,15 +11,17 @@ public class ResignMatchUseCase {
     private final MatchStore store;
     private final GameGateway games;
     private final MatchCompletion completion;
+    private final MatchLocks locks;
 
-    public ResignMatchUseCase(MatchStore store, GameGateway games, MatchCompletion completion) {
+    public ResignMatchUseCase(MatchStore store, GameGateway games, MatchCompletion completion, MatchLocks locks) {
         this.store = store;
         this.games = games;
         this.completion = completion;
+        this.locks = locks;
     }
 
     public Match execute(String id, String player) {
-        synchronized (store) {
+        synchronized (locks.of(id)) {
             Match match = store.load(id).orElseThrow(() -> new MatchNotFoundException(id));
             if (match.isFinished()) throw new GameOverException();
             Color color = match.colorOf(player).orElseThrow(NotAPlayerException::new);

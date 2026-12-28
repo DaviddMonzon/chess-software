@@ -1,6 +1,6 @@
 package software.ulpgc.chess.userservice.infrastructure.adapters.endpoints;
 
-import software.ulpgc.chess.userservice.infrastructure.adapters.gateways.InvalidSessionException;
+import software.ulpgc.chess.userservice.architecture.usecases.InvalidSessionException;
 
 import java.util.Optional;
 

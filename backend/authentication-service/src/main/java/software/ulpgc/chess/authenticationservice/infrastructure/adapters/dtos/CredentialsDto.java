@@ -1,6 +1,6 @@
 package software.ulpgc.chess.authenticationservice.infrastructure.adapters.dtos;
 
-import java.util.Optional;
+import static software.ulpgc.chess.authenticationservice.infrastructure.adapters.dtos.RequiredField.required;
 
 public record CredentialsDto(String login, String password) {
     public String requiredLogin() {
@@ -9,9 +9,5 @@ public record CredentialsDto(String login, String password) {
 
     public String requiredPassword() {
         return required(password, "password");
-    }
-
-    private static String required(String value, String field) {
-        return Optional.ofNullable(value).orElseThrow(() -> new IllegalArgumentException("Missing " + field));
     }
 }

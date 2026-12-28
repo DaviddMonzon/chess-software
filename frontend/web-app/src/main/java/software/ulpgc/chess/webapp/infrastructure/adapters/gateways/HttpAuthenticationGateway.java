@@ -29,7 +29,7 @@ public class HttpAuthenticationGateway implements AuthenticationGateway {
         try {
             return Optional.of(client.<NicknameJson>read(client.get("/v1/sessions/current", token), NicknameJson.class).nickname());
         } catch (RefusedException e) {
-            if (e.refusal() == Refusal.INVALID_SESSION) return Optional.empty();
+            if (e.refusal() == Refusal.InvalidSession) return Optional.empty();
             throw e;
         }
     }
