@@ -4,7 +4,13 @@ import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.matchservice.architecture.model.Color;
 import software.ulpgc.chess.matchservice.infrastructure.adapters.persistence.InMemoryMatchStore;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -47,5 +53,27 @@ public class JoinMatchUseCaseTest {
     @Test
     void unknownMatchIsNotFound() {
         assertThrows(MatchNotFoundException.class, () -> joinMatch.execute("unknown", "bob"));
+    }
+
+    @Test
+    void onlyOneOfTwoPlayersJoiningAtOnceGetsIn() {
+        SlowMatchStore slowStore = new SlowMatchStore();
+        String match = new CreateMatchUseCase(slowStore, new FakeGameGateway(Color.White), players).execute("alice");
+        JoinMatchUseCase join = new JoinMatchUseCase(slowStore, players, locks);
+        try (ExecutorService executor = Executors.newFixedThreadPool(2)) {
+            List<Future<?>> joins = Stream.of("bob", "carol").<Future<?>>map(player -> executor.submit(() -> join.execute(match, player))).toList();
+            assertEquals(1, joins.stream().filter(this::foundTheMatchFull).count());
+        }
+    }
+
+    private boolean foundTheMatchFull(Future<?> join) {
+        try {
+            join.get();
+            return false;
+        } catch (ExecutionException e) {
+            return e.getCause() instanceof MatchFullException;
+        } catch (InterruptedException e) {
+            throw new IllegalStateException(e);
+        }
     }
 }
