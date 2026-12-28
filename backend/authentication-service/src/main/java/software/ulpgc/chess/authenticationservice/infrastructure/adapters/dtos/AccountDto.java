@@ -2,7 +2,7 @@ package software.ulpgc.chess.authenticationservice.infrastructure.adapters.dtos;
 
 import software.ulpgc.chess.authenticationservice.architecture.model.Password;
 
-import java.util.Optional;
+import static software.ulpgc.chess.authenticationservice.infrastructure.adapters.dtos.RequiredField.required;
 
 public record AccountDto(String nickname, String email, String password) {
     public String requiredNickname() {
@@ -15,9 +15,5 @@ public record AccountDto(String nickname, String email, String password) {
 
     public Password toPassword() {
         return new Password(required(password, "password"));
-    }
-
-    private static String required(String value, String field) {
-        return Optional.ofNullable(value).orElseThrow(() -> new IllegalArgumentException("Missing " + field));
     }
 }
