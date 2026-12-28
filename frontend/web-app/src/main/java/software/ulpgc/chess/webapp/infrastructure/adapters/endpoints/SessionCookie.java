@@ -8,7 +8,7 @@ import java.util.Optional;
 
 public class SessionCookie {
     private static final String NAME = "session";
-    private static final int MAX_AGE = 60 * 60 * 24 * 30;
+    private static final int MAX_AGE = 60 * 60 * 24;
 
     public static Optional<String> tokenOf(Context context) {
         return Optional.ofNullable(context.cookie(NAME)).filter(token -> !token.isBlank());
