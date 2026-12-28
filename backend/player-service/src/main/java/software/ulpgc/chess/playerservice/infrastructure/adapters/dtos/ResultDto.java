@@ -3,7 +3,8 @@ package software.ulpgc.chess.playerservice.infrastructure.adapters.dtos;
 import software.ulpgc.chess.playerservice.architecture.model.GameResult;
 
 import java.util.Arrays;
-import java.util.Optional;
+
+import static software.ulpgc.chess.playerservice.infrastructure.adapters.dtos.RequiredField.required;
 
 public record ResultDto(String matchId, String white, String black, String result) {
     public String toMatchId() {
@@ -24,9 +25,5 @@ public record ResultDto(String matchId, String white, String black, String resul
                 .filter(candidate -> candidate.name().equals(value))
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Invalid result: " + result));
-    }
-
-    private static String required(String value, String field) {
-        return Optional.ofNullable(value).orElseThrow(() -> new IllegalArgumentException("Missing " + field));
     }
 }
