@@ -11,13 +11,16 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.net.http.HttpTimeoutException;
 import java.time.Duration;
 import java.util.Optional;
+import java.util.Set;
 
 import static java.net.http.HttpRequest.BodyPublishers.ofString;
 
 public class ServiceClient {
     private static final Gson GSON = new Gson();
+    private static final Set<Integer> UNAVAILABLE = Set.of(502, 503, 504);
     private final String url;
     private final Duration timeout;
     private final HttpClient client = HttpClient.newHttpClient();
@@ -75,13 +78,14 @@ public class ServiceClient {
     private String bodyOf(HttpResponse<String> response) {
         if (response.statusCode() / 100 == 2) return response.body();
         if (response.statusCode() / 100 == 4) throw Refusals.of(response.statusCode(), read(response.body(), ErrorJson.class));
+        if (UNAVAILABLE.contains(response.statusCode())) throw new UnreachableBackendException(url + " answered " + response.statusCode(), null);
         throw new BackendException(url + " answered " + response.statusCode() + ": " + response.body(), null);
     }
 
     private HttpResponse<String> send(HttpRequest.Builder request) {
         try {
             return client.send(request.build(), HttpResponse.BodyHandlers.ofString());
-        } catch (ConnectException e) {
+        } catch (ConnectException | HttpTimeoutException e) {
             throw new UnreachableBackendException(url + " is unreachable", e);
         } catch (IOException e) {
             throw new BackendException(url + " did not answer", e);

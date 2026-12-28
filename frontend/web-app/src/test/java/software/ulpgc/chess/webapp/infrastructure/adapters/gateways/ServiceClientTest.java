@@ -20,6 +20,8 @@ class ServiceClientTest {
         config.routes.get("/things/known", context -> context.result("{\"name\":\"a\"}"));
         config.routes.get("/things/unknown", context -> context.status(404).result("{\"error\":\"Thing not found: unknown\"}"));
         config.routes.get("/broken", context -> context.status(500).result("Boom"));
+        config.routes.get("/unavailable", context -> context.status(503).result("{\"error\":\"Game service is unavailable\"}"));
+        config.routes.get("/slow", context -> Thread.sleep(2000));
         config.routes.get("/private", context -> context.result(context.header("Authorization")));
         config.routes.post("/things", context -> context.status(201).result(context.body()));
         config.routes.post("/rejected", context -> context.status(409).result("{\"error\":\"Not your turn\"}"));
@@ -49,7 +51,7 @@ class ServiceClientTest {
 
     @Test
     void knownRejectionBecomesARefusal() {
-        assertEquals(Refusal.NOT_YOUR_TURN, assertThrows(RefusedException.class, () -> client.post("/rejected", Map.of(), "abc")).refusal());
+        assertEquals(Refusal.NotYourTurn, assertThrows(RefusedException.class, () -> client.post("/rejected", Map.of(), "abc")).refusal());
     }
 
     @Test
@@ -61,5 +63,16 @@ class ServiceClientTest {
     void stoppedServiceIsUnreachable() {
         service.stop();
         assertThrows(UnreachableBackendException.class, () -> client.find("/things/known"));
+    }
+
+    @Test
+    void unavailableServiceBehindIsUnreachable() {
+        assertThrows(UnreachableBackendException.class, () -> client.get("/unavailable", "abc"));
+    }
+
+    @Test
+    void serviceThatTakesTooLongIsUnreachable() {
+        ServiceClient impatient = new ServiceClient("http://localhost:" + service.port(), Duration.ofMillis(200));
+        assertThrows(UnreachableBackendException.class, () -> impatient.get("/slow", "abc"));
     }
 }

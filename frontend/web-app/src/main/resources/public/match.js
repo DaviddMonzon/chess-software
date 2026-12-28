@@ -3,7 +3,7 @@ const INITIAL_COUNTS = { Pawn: 8, Knight: 2, Bishop: 2, Rook: 2, Queen: 1 };
 const VALUES = { Pawn: 1, Knight: 3, Bishop: 3, Rook: 5, Queen: 9 };
 const root = document.querySelector('[data-match]');
 const match = { id: root.dataset.match, room: root.dataset.room, you: root.dataset.you, date: root.dataset.date, finished: root.dataset.finished === 'true' };
-const view = { state: null, positions: null, viewing: null, selected: null, ended: false, pending: null };
+const view = { state: null, positions: null, viewing: null, selected: null, ended: false, pending: null, offline: false };
 const board = new Board(document.getElementById('board'), match.you === 'Black', onSquare);
 
 const byId = id => document.getElementById(id);
@@ -15,9 +15,11 @@ const opposite = color => color === 'White' ? 'Black' : 'White';
 const yourTurn = () => match.you !== '' && view.state.turn === match.you && !view.state.waiting && !view.state.ending;
 
 async function poll() {
-  const response = await fetch(`/matches/${match.id}/state`, { headers: { Accept: 'application/json' }, cache: 'no-store' });
-  if (response.status === 401) return location.assign('/login');
-  if (response.ok) update(await response.json());
+  const response = await fetch(`/matches/${match.id}/state`, { headers: { Accept: 'application/json' }, cache: 'no-store' }).catch(() => null);
+  if (response?.status === 401) return location.assign('/login');
+  view.offline = !response?.ok;
+  if (view.offline) return view.state && render();
+  update(await response.json());
 }
 
 function update(next) {
@@ -95,6 +97,7 @@ function statusTitle() {
 }
 
 function statusNote() {
+  if (view.offline) return 'Sin conexión con el servidor. Reintentando…';
   if (view.pending) return view.pending;
   if (!isLive() || (view.state.ending && match.finished && plies() > 0)) return `Viendo la jugada ${Math.ceil((view.viewing ?? plies()) / 2)} de ${Math.ceil(plies() / 2)}`;
   return view.state.status === 'Check' && !view.state.ending ? 'Jaque' : '';
