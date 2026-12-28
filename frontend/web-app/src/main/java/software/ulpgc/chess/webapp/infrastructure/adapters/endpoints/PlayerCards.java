@@ -3,22 +3,22 @@ package software.ulpgc.chess.webapp.infrastructure.adapters.endpoints;
 import software.ulpgc.chess.webapp.architecture.model.Color;
 import software.ulpgc.chess.webapp.architecture.model.Player;
 import software.ulpgc.chess.webapp.architecture.model.PublicProfile;
-import software.ulpgc.chess.webapp.architecture.ports.PlayerGateway;
-import software.ulpgc.chess.webapp.architecture.ports.UserGateway;
+import software.ulpgc.chess.webapp.architecture.usecases.RetrievePlayerUseCase;
+import software.ulpgc.chess.webapp.architecture.usecases.RetrievePublicProfileUseCase;
 import software.ulpgc.chess.webapp.infrastructure.adapters.pages.PlayerCard;
 import software.ulpgc.chess.webapp.infrastructure.adapters.pages.SpanishText;
 
 public class PlayerCards {
-    private final UserGateway users;
-    private final PlayerGateway players;
+    private final RetrievePublicProfileUseCase retrievePublicProfile;
+    private final RetrievePlayerUseCase retrievePlayer;
 
-    public PlayerCards(UserGateway users, PlayerGateway players) {
-        this.users = users;
-        this.players = players;
+    public PlayerCards(RetrievePublicProfileUseCase retrievePublicProfile, RetrievePlayerUseCase retrievePlayer) {
+        this.retrievePublicProfile = retrievePublicProfile;
+        this.retrievePlayer = retrievePlayer;
     }
 
     public PlayerCard of(String nickname, Color color) {
-        String photoUrl = users.byNickname(nickname).flatMap(PublicProfile::photoUrl).orElse("");
-        return new PlayerCard(nickname, SpanishText.initialOf(nickname), photoUrl, players.byNickname(nickname).map(Player::rating).orElse(0), color.name());
+        String photoUrl = retrievePublicProfile.execute(nickname).flatMap(PublicProfile::photoUrl).orElse("");
+        return new PlayerCard(nickname, SpanishText.initialOf(nickname), photoUrl, retrievePlayer.execute(nickname).map(Player::rating).orElse(0), color.name());
     }
 }

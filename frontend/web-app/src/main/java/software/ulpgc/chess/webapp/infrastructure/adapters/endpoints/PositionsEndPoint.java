@@ -3,21 +3,17 @@ package software.ulpgc.chess.webapp.infrastructure.adapters.endpoints;
 import io.javalin.http.Context;
 import io.javalin.http.NotFoundResponse;
 import software.ulpgc.chess.webapp.architecture.model.Session;
-import software.ulpgc.chess.webapp.architecture.ports.GameGateway;
-import software.ulpgc.chess.webapp.architecture.ports.MatchGateway;
+import software.ulpgc.chess.webapp.architecture.usecases.RetrievePositionsUseCase;
 
 public class PositionsEndPoint implements SignedInHandler {
-    private final MatchGateway matches;
-    private final GameGateway games;
+    private final RetrievePositionsUseCase retrievePositions;
 
-    public PositionsEndPoint(MatchGateway matches, GameGateway games) {
-        this.matches = matches;
-        this.games = games;
+    public PositionsEndPoint(RetrievePositionsUseCase retrievePositions) {
+        this.retrievePositions = retrievePositions;
     }
 
     @Override
     public void handle(Context context, Session session) {
-        String gameId = matches.byId(context.pathParam("id")).orElseThrow(NotFoundResponse::new).gameId();
-        Json.answer(context, games.positionsOf(gameId));
+        Json.answer(context, retrievePositions.execute(context.pathParam("id")).orElseThrow(NotFoundResponse::new));
     }
 }

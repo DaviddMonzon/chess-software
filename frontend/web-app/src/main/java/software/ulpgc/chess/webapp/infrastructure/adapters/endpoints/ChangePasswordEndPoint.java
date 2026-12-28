@@ -3,7 +3,7 @@ package software.ulpgc.chess.webapp.infrastructure.adapters.endpoints;
 import io.javalin.http.Context;
 import io.javalin.http.HttpStatus;
 import software.ulpgc.chess.webapp.architecture.model.Session;
-import software.ulpgc.chess.webapp.architecture.ports.AuthenticationGateway;
+import software.ulpgc.chess.webapp.architecture.usecases.ChangePasswordUseCase;
 import software.ulpgc.chess.webapp.infrastructure.adapters.pages.FieldErrors;
 import software.ulpgc.chess.webapp.infrastructure.adapters.pages.Form;
 import software.ulpgc.chess.webapp.infrastructure.adapters.pages.PanelInput;
@@ -11,11 +11,11 @@ import software.ulpgc.chess.webapp.infrastructure.adapters.pages.PanelInput;
 import java.util.Map;
 
 public class ChangePasswordEndPoint implements SignedInHandler {
-    private final AuthenticationGateway authentication;
+    private final ChangePasswordUseCase changePassword;
     private final ProfileView view;
 
-    public ChangePasswordEndPoint(AuthenticationGateway authentication, ProfileView view) {
-        this.authentication = authentication;
+    public ChangePasswordEndPoint(ChangePasswordUseCase changePassword, ProfileView view) {
+        this.changePassword = changePassword;
         this.view = view;
     }
 
@@ -28,8 +28,7 @@ public class ChangePasswordEndPoint implements SignedInHandler {
     }
 
     private void change(Context context, Session session, Form form) {
-        authentication.changePassword(session.token(), form.secret("password"), form.secret("newPassword"));
-        SessionCookie.start(context, authentication.logIn(session.nickname(), form.secret("newPassword")));
+        SessionCookie.start(context, changePassword.execute(session, form.secret("password"), form.secret("newPassword")));
     }
 
     private static Map<String, String> validate(Form form) {

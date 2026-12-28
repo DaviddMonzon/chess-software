@@ -117,7 +117,7 @@ class MainTest {
     void illegalMoveIsExplainedInSpanish() throws Exception {
         backend.matches().join("token-ana", backend.matches().create("token-david_ms"));
         HttpRequest request = to("/matches/a10c3e0/moves", "david_ms").POST(HttpRequest.BodyPublishers.ofString("{\"from\":\"e2\",\"to\":\"e5\"}")).build();
-        assertShows(409, "Esa jugada no es legal.", client.send(request, HttpResponse.BodyHandlers.ofString()));
+        assertShows(400, "Esa jugada no es legal.", client.send(request, HttpResponse.BodyHandlers.ofString()));
     }
 
     @Test
@@ -143,5 +143,68 @@ class MainTest {
     @Test
     void unknownPageIsShownInSpanish() throws Exception {
         assertShows(404, "No está aquí", get("/matches/unknown", "david_ms"));
+    }
+
+    @Test
+    void incompleteMoveIsABadRequest() throws Exception {
+        backend.matches().join("token-ana", backend.matches().create("token-david_ms"));
+        HttpRequest request = to("/matches/a10c3e0/moves", "david_ms").POST(HttpRequest.BodyPublishers.ofString("{")).build();
+        assertShows(400, "Falta la casilla", client.send(request, HttpResponse.BodyHandlers.ofString()));
+    }
+
+    @Test
+    void joiningARoomOpensTheMatch() throws Exception {
+        String id = backend.matches().create("token-ana");
+        assertEquals("/matches/" + id, post("/matches/" + id + "/join", "david_ms", "").headers().firstValue("Location").orElseThrow());
+    }
+
+    @Test
+    void joiningAFullRoomIsExplained() throws Exception {
+        String id = backend.matches().create("token-ana");
+        post("/matches/" + id + "/join", "david_ms", "");
+        assertShows(409, "Alguien se ha unido antes que tú.", post("/matches/" + id + "/join", "david_ms", ""));
+    }
+
+    @Test
+    void resigningAnswersNoContent() throws Exception {
+        backend.matches().join("token-ana", backend.matches().create("token-david_ms"));
+        assertEquals(204, post("/matches/a10c3e0/resignation", "david_ms", "").statusCode());
+        assertTrue(backend.matches().byId("a10c3e0").orElseThrow().isFinished());
+    }
+
+    @Test
+    void positionsOfAMatchAreJson() throws Exception {
+        backend.matches().join("token-ana", backend.matches().create("token-david_ms"));
+        assertShows(200, "WhitePawn", get("/matches/a10c3e0/positions", "david_ms"));
+    }
+
+    @Test
+    void scoresheetCanBeDownloaded() throws Exception {
+        backend.matches().join("token-ana", backend.matches().create("token-david_ms"));
+        HttpResponse<String> response = get("/matches/a10c3e0/scoresheet?download", "david_ms");
+        assertShows(200, "1. e4", response);
+        assertTrue(response.headers().firstValue("Content-Disposition").orElseThrow().contains("partida-A10C3E.pgn"));
+    }
+
+    @Test
+    void rankingIsShown() throws Exception {
+        assertShows(200, "Ranking", get("/ranking", "david_ms"));
+    }
+
+    @Test
+    void loggingOutEndsTheSession() throws Exception {
+        assertEquals("/login", post("/logout", "david_ms", "").headers().firstValue("Location").orElseThrow());
+        assertEquals(Optional.empty(), backend.authentication().nicknameOf("token-david_ms"));
+    }
+
+    @Test
+    void editedProfileIsStored() throws Exception {
+        assertEquals("/profile", post("/profile/edit", "david_ms", "name=David+M&birthDate=2003-03-14&gender=Male&photoUrl=").headers().firstValue("Location").orElseThrow());
+        assertEquals("David M", backend.profiles.get("david_ms").name());
+    }
+
+    @Test
+    void emailChangeAsksForThePassword() throws Exception {
+        assertShows(400, "contraseña", post("/profile/email", "david_ms", "email=david%40example.com&password=otra"));
     }
 }
