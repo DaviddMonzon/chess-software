@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class MakeMoveUseCaseTest {
+    private final MatchLocks locks = new MatchLocks();
     private final InMemoryMatchStore store = new InMemoryMatchStore();
     private final FakeGameGateway games = new FakeGameGateway(Color.White);
     private final FakePlayerGateway players = new FakePlayerGateway();
@@ -100,10 +101,10 @@ public class MakeMoveUseCaseTest {
     }
 
     private MakeMoveUseCase makeMoveWith(FakeGameGateway gateway) {
-        return new MakeMoveUseCase(store, gateway, new MatchCompletion(store, players));
+        return new MakeMoveUseCase(store, gateway, new MatchCompletion(store, players), locks);
     }
 
     private void bobJoins() {
-        new JoinMatchUseCase(store, players).execute(id, "bob");
+        new JoinMatchUseCase(store, players, locks).execute(id, "bob");
     }
 }

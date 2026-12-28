@@ -7,15 +7,17 @@ import software.ulpgc.chess.matchservice.architecture.ports.PlayerGateway;
 public class JoinMatchUseCase {
     private final MatchStore store;
     private final PlayerGateway players;
+    private final MatchLocks locks;
 
-    public JoinMatchUseCase(MatchStore store, PlayerGateway players) {
+    public JoinMatchUseCase(MatchStore store, PlayerGateway players, MatchLocks locks) {
         this.store = store;
         this.players = players;
+        this.locks = locks;
     }
 
     public void execute(String id, String black) {
         if (!players.exists(black)) throw new PlayerNotFoundException(black);
-        synchronized (store) {
+        synchronized (locks.of(id)) {
             Match match = store.load(id).orElseThrow(() -> new MatchNotFoundException(id));
             if (match.isFinished()) throw new GameOverException();
             if (!match.isAwaitingOpponent()) throw new MatchFullException();

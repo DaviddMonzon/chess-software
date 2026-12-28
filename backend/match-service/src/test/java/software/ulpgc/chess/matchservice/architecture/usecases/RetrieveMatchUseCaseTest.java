@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class RetrieveMatchUseCaseTest {
+    private final MatchLocks locks = new MatchLocks();
     private final InMemoryMatchStore store = new InMemoryMatchStore();
     private final FakePlayerGateway players = new FakePlayerGateway();
     private final String id = new CreateMatchUseCase(store, new FakeGameGateway(Color.White), players).execute("alice");
@@ -23,7 +24,7 @@ public class RetrieveMatchUseCaseTest {
 
     @Test
     void finishedGameWithoutResultIsCompletedWhenRetrieved() {
-        new JoinMatchUseCase(store, players).execute(id, "bob");
+        new JoinMatchUseCase(store, players, locks).execute(id, "bob");
         FakeGameGateway checkmated = new FakeGameGateway(Color.Black, "Checkmate");
         checkmated.move("g1", null);
         assertEquals(Optional.of(GameResult.BlackWins), retrieveMatchWith(checkmated).execute(id).result());
@@ -36,6 +37,6 @@ public class RetrieveMatchUseCaseTest {
     }
 
     private RetrieveMatchUseCase retrieveMatchWith(FakeGameGateway games) {
-        return new RetrieveMatchUseCase(store, games, new MatchCompletion(store, players));
+        return new RetrieveMatchUseCase(store, games, new MatchCompletion(store, players), locks);
     }
 }

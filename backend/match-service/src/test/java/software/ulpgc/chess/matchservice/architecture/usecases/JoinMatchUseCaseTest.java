@@ -10,10 +10,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class JoinMatchUseCaseTest {
+    private final MatchLocks locks = new MatchLocks();
     private final InMemoryMatchStore store = new InMemoryMatchStore();
     private final FakePlayerGateway players = new FakePlayerGateway();
     private final String id = new CreateMatchUseCase(store, new FakeGameGateway(Color.White), players).execute("alice");
-    private final JoinMatchUseCase joinMatch = new JoinMatchUseCase(store, players);
+    private final JoinMatchUseCase joinMatch = new JoinMatchUseCase(store, players, locks);
 
     @Test
     void joinedPlayerIsStoredAsBlack() {
@@ -29,7 +30,7 @@ public class JoinMatchUseCaseTest {
 
     @Test
     void cannotJoinACancelledMatch() {
-        new ResignMatchUseCase(store, new FakeGameGateway(Color.White), new MatchCompletion(store, players)).execute(id, "alice");
+        new ResignMatchUseCase(store, new FakeGameGateway(Color.White), new MatchCompletion(store, players), locks).execute(id, "alice");
         assertThrows(GameOverException.class, () -> joinMatch.execute(id, "bob"));
     }
 

@@ -11,15 +11,17 @@ public class MakeMoveUseCase {
     private final MatchStore store;
     private final GameGateway games;
     private final MatchCompletion completion;
+    private final MatchLocks locks;
 
-    public MakeMoveUseCase(MatchStore store, GameGateway games, MatchCompletion completion) {
+    public MakeMoveUseCase(MatchStore store, GameGateway games, MatchCompletion completion, MatchLocks locks) {
         this.store = store;
         this.games = games;
         this.completion = completion;
+        this.locks = locks;
     }
 
     public String execute(String id, String player, Move move) {
-        synchronized (store) {
+        synchronized (locks.of(id)) {
             Match match = store.load(id).orElseThrow(() -> new MatchNotFoundException(id));
             if (match.isAwaitingOpponent()) throw new AwaitingOpponentException();
             GameOverview game = games.overview(match.gameId());
