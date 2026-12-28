@@ -7,9 +7,9 @@ import io.javalin.http.Context;
 import io.javalin.router.EndpointNotFound;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import software.ulpgc.chess.userservice.architecture.usecases.InvalidSessionException;
 import software.ulpgc.chess.userservice.architecture.usecases.UserAlreadyExistsException;
 import software.ulpgc.chess.userservice.architecture.usecases.UserNotFoundException;
-import software.ulpgc.chess.userservice.infrastructure.adapters.gateways.InvalidSessionException;
 
 import java.io.UncheckedIOException;
 import java.util.Map;

@@ -9,13 +9,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import software.ulpgc.chess.matchservice.architecture.usecases.AwaitingOpponentException;
 import software.ulpgc.chess.matchservice.architecture.usecases.GameOverException;
+import software.ulpgc.chess.matchservice.architecture.usecases.InvalidSessionException;
 import software.ulpgc.chess.matchservice.architecture.usecases.MatchFullException;
 import software.ulpgc.chess.matchservice.architecture.usecases.MatchNotFoundException;
 import software.ulpgc.chess.matchservice.architecture.usecases.NotAPlayerException;
 import software.ulpgc.chess.matchservice.architecture.usecases.NotYourTurnException;
 import software.ulpgc.chess.matchservice.architecture.usecases.OwnMatchException;
 import software.ulpgc.chess.matchservice.architecture.usecases.PlayerNotFoundException;
-import software.ulpgc.chess.matchservice.infrastructure.adapters.gateways.InvalidSessionException;
 
 import java.io.UncheckedIOException;
 import java.util.Map;

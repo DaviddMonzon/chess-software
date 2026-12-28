@@ -2,6 +2,7 @@ package software.ulpgc.chess.userservice.infrastructure;
 
 import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
+import software.ulpgc.chess.userservice.architecture.ports.AuthenticationGateway;
 import software.ulpgc.chess.userservice.architecture.ports.PlayerGateway;
 import software.ulpgc.chess.userservice.architecture.ports.UserStore;
 import software.ulpgc.chess.userservice.architecture.usecases.DeleteUserUseCase;
@@ -25,11 +26,11 @@ public class Main {
         Settings settings = new Settings(System.getenv());
         UserStore store = new PostgresUserStore(settings.database());
         PlayerGateway players = new HttpPlayerGateway(settings.playerServiceUrl(), settings.serviceKey());
-        HttpAuthenticationGateway authentication = new HttpAuthenticationGateway(settings.authenticationServiceUrl());
+        AuthenticationGateway authentication = new HttpAuthenticationGateway(settings.authenticationServiceUrl());
         Javalin.create(config -> init(config, store, players, authentication)).start(settings.port());
     }
 
-    static void init(JavalinConfig config, UserStore store, PlayerGateway players, HttpAuthenticationGateway authentication) {
+    static void init(JavalinConfig config, UserStore store, PlayerGateway players, AuthenticationGateway authentication) {
         config.routes.post("/v1/users", new AuthenticatedEndPoint(authentication, new RegisterUserEndPoint(new RegisterUserUseCase(store, players))));
         config.routes.get("/v1/users/current", new AuthenticatedEndPoint(authentication, new RetrieveCurrentUserEndPoint(new RetrieveUserUseCase(store))));
         config.routes.get("/v1/users/{nickname}", new RetrieveUserEndPoint(new RetrieveUserUseCase(store)));
